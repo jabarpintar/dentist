@@ -1,0 +1,74 @@
+import "server-only";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { slugSchema, uuidSchema } from "@/lib/validation/primitives";
+import {
+  publicClinicCatalogSchema,
+  type PublicClinicCatalog,
+} from "@/features/booking/schemas/booking-schemas";
+import type { AppointmentStatus } from "@/types/database.types";
+
+export interface PublicBookingConfirmation {
+  appointment_id: string;
+  clinic_name: string;
+  clinic_slug: string;
+  clinic_timezone: string;
+  clinic_address: string | null;
+  clinic_phone: string | null;
+  doctor_name: string;
+  service_name: string;
+  duration_minutes: number;
+  patient_name: string;
+  starts_at: string;
+  ends_at: string;
+  status: AppointmentStatus;
+}
+
+export async function getPublicClinicCatalog(rawSlug: string): Promise<PublicClinicCatalog | null> {
+  const parsedSlug = slugSchema.safeParse(rawSlug);
+  if (!parsedSlug.success) {
+    return null;
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("get_public_clinic_catalog", {
+    p_slug: parsedSlug.data,
+  });
+
+  if (error || !data) {
+    return null;
+  }
+
+  const parsedCatalog = publicClinicCatalogSchema.safeParse(data);
+  if (!parsedCatalog.success) {
+    return null;
+  }
+
+  return parsedCatalog.data;
+}
+
+export async function getPublicBookingConfirmation(
+  rawSlug: string,
+  rawAppointmentId: string,
+  rawToken: string
+): Promise<PublicBookingConfirmation | null> {
+  const parsedSlug = slugSchema.safeParse(rawSlug);
+  const parsedId = uuidSchema.safeParse(rawAppointmentId);
+  const trimmedToken = rawToken.trim();
+
+  if (!parsedSlug.success || !parsedId.success || trimmedToken.length < 16) {
+    return null;
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("get_public_booking_confirmation", {
+    p_slug: parsedSlug.data,
+    p_appointment_id: parsedId.data,
+    p_booking_token: trimmedToken,
+  });
+
+  if (error || !data || data.length === 0) {
+    return null;
+  }
+
+  return data[0] ?? null;
+}

@@ -1,0 +1,458 @@
+"use client";
+
+import * as React from "react";
+import { useRouter } from "next/navigation";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  createPublicBookingAction,
+  getAvailableSlotsAction,
+  type AvailableSlot,
+} from "@/features/booking/actions/booking-actions";
+import {
+  createPublicBookingSchema,
+  type CreatePublicBookingInput,
+  type PublicClinicCatalog,
+} from "@/features/booking/schemas/booking-schemas";
+import type { PublicClinicProfile } from "@/lib/tenant/resolve-slug";
+import {
+  addDaysToIsoDate,
+  formatCurrencyAmount,
+  formatTimeInTimezone,
+} from "@/lib/utils/date";
+import { cn } from "@/lib/utils/cn";
+
+interface PublicBookingFormProps {
+  clinic: PublicClinicProfile;
+  catalog: PublicClinicCatalog;
+  minDate: string;
+  initialServiceId?: string;
+  initialDoctorId?: string;
+}
+
+const BOOKING_FIELDS = new Set<keyof CreatePublicBookingInput>([
+  "slug",
+  "service_id",
+  "doctor_id",
+  "starts_at",
+  "patient_name",
+  "patient_phone",
+  "patient_email",
+  "patient_notes",
+]);
+
+export function PublicBookingForm({
+  clinic,
+  catalog,
+  minDate,
+  initialServiceId,
+  initialDoctorId,
+}: PublicBookingFormProps) {
+  const router = useRouter();
+  const maxDate = React.useMemo(
+    () => addDaysToIsoDate(minDate, clinic.max_booking_advance_days),
+    [minDate, clinic.max_booking_advance_days]
+  );
+
+  const bookableServices = React.useMemo(() => {
+    const pairedServiceIds = new Set(catalog.doctor_services.map((pair) => pair.service_id));
+    return catalog.services.filter((service) => pairedServiceIds.has(service.id));
+  }, [catalog]);
+
+  const defaultServiceId = React.useMemo(() => {
+    if (initialServiceId && bookableServices.some((s) => s.id === initialServiceId)) {
+      return initialServiceId;
+    }
+    if (initialDoctorId) {
+      const pairing = catalog.doctor_services.find((pair) => pair.doctor_id === initialDoctorId);
+      if (pairing) {
+        return pairing.service_id;
+      }
+    }
+    return bookableServices[0]?.id ?? "";
+  }, [initialServiceId, initialDoctorId, bookableServices, catalog.doctor_services]);
+
+  const getDoctorsForService = React.useCallback(
+    (serviceId: string) => {
+      const allowedIds = new Set(
+        catalog.doctor_services
+          .filter((pair) => pair.service_id === serviceId)
+          .map((pair) => pair.doctor_id)
+      );
+      return catalog.doctors.filter((doctor) => allowedIds.has(doctor.id));
+    },
+    [catalog]
+  );
+
+  const initialDoctors = React.useMemo(
+    () => getDoctorsForService(defaultServiceId),
+    [defaultServiceId, getDoctorsForService]
+  );
+
+  const defaultDoctorId =
+    initialDoctorId && initialDoctors.some((d) => d.id === initialDoctorId)
+      ? initialDoctorId
+      : (initialDoctors[0]?.id ?? "");
+
+  const [selectedDate, setSelectedDate] = React.useState<string>(minDate);
+  const [slots, setSlots] = React.useState<AvailableSlot[]>([]);
+  const [slotsLoading, setSlotsLoading] = React.useState(false);
+  const [slotsError, setSlotsError] = React.useState<string | null>(null);
+  const [formError, setFormError] = React.useState<string | null>(null);
+  const [isSubmitting, startSubmitTransition] = React.useTransition();
+
+  const form = useForm<CreatePublicBookingInput>({
+    resolver: zodResolver(createPublicBookingSchema),
+    defaultValues: {
+      slug: clinic.slug,
+      service_id: defaultServiceId,
+      doctor_id: defaultDoctorId,
+      starts_at: "",
+      patient_name: "",
+      patient_phone: "",
+      patient_email: "",
+      patient_notes: "",
+    },
+  });
+
+  const watchedServiceId = form.watch("service_id");
+  const watchedDoctorId = form.watch("doctor_id");
+  const watchedStartsAt = form.watch("starts_at");
+
+  const availableDoctors = React.useMemo(
+    () => getDoctorsForService(watchedServiceId),
+    [watchedServiceId, getDoctorsForService]
+  );
+
+  React.useEffect(() => {
+    if (!watchedServiceId) {
+      return;
+    }
+    const stillValid = availableDoctors.some((doctor) => doctor.id === watchedDoctorId);
+    if (!stillValid) {
+      form.setValue("doctor_id", availableDoctors[0]?.id ?? "");
+      form.setValue("starts_at", "");
+    }
+  }, [watchedServiceId, watchedDoctorId, availableDoctors, form]);
+
+  React.useEffect(() => {
+    if (!watchedServiceId || !watchedDoctorId || !selectedDate) {
+      setSlots([]);
+      return;
+    }
+
+    let cancelled = false;
+    setSlotsLoading(true);
+    setSlotsError(null);
+    form.setValue("starts_at", "");
+
+    void getAvailableSlotsAction({
+      slug: clinic.slug,
+      service_id: watchedServiceId,
+      doctor_id: watchedDoctorId,
+      date: selectedDate,
+    }).then((result) => {
+      if (cancelled) {
+        return;
+      }
+      setSlotsLoading(false);
+      if (!result.ok) {
+        setSlots([]);
+        setSlotsError(result.message);
+        return;
+      }
+      setSlots(result.data);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [clinic.slug, watchedServiceId, watchedDoctorId, selectedDate, form]);
+
+  function onSubmit(values: CreatePublicBookingInput) {
+    setFormError(null);
+
+    startSubmitTransition(async () => {
+      const result = await createPublicBookingAction(values);
+      if (!result.ok) {
+        if (result.fieldErrors) {
+          for (const [field, messages] of Object.entries(result.fieldErrors)) {
+            const firstMessage = messages[0];
+            if (firstMessage && BOOKING_FIELDS.has(field as keyof CreatePublicBookingInput)) {
+              form.setError(field as keyof CreatePublicBookingInput, { message: firstMessage });
+            }
+          }
+        }
+        setFormError(result.message);
+        return;
+      }
+
+      const tokenParam = encodeURIComponent(result.data.booking_token);
+      router.push(`/${result.data.clinic_slug}/booking/${result.data.appointment_id}?token=${tokenParam}`);
+    });
+  }
+
+  if (bookableServices.length === 0) {
+    return (
+      <Alert>
+        <AlertDescription>
+          Online booking is not available right now because no services are currently assigned to an
+          active doctor.
+        </AlertDescription>
+      </Alert>
+    );
+  }
+
+  const selectedService = bookableServices.find((service) => service.id === watchedServiceId);
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Book an Appointment</CardTitle>
+        <CardDescription>
+          Choose a service, dentist, and open time slot. All times are shown in {clinic.timezone}.
+        </CardDescription>
+      </CardHeader>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+          <CardContent className="space-y-6">
+            {formError ? (
+              <Alert variant="destructive">
+                <AlertDescription>{formError}</AlertDescription>
+              </Alert>
+            ) : null}
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="service_id"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>1. Service</FormLabel>
+                    <FormControl>
+                      <select
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                        {...field}
+                      >
+                        {bookableServices.map((service) => {
+                          const price = formatCurrencyAmount(
+                            service.display_price_amount,
+                            service.display_price_currency
+                          );
+                          return (
+                            <option key={service.id} value={service.id}>
+                              {service.name} ({service.duration_minutes} min
+                              {price ? ` · ${price}` : ""})
+                            </option>
+                          );
+                        })}
+                      </select>
+                    </FormControl>
+                    {selectedService?.description ? (
+                      <FormDescription>{selectedService.description}</FormDescription>
+                    ) : null}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="doctor_id"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>2. Doctor</FormLabel>
+                    <FormControl>
+                      <select
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                        {...field}
+                      >
+                        {availableDoctors.map((doctor) => (
+                          <option key={doctor.id} value={doctor.id}>
+                            {doctor.full_name}
+                            {doctor.specialty ? ` — ${doctor.specialty}` : ""}
+                          </option>
+                        ))}
+                      </select>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="space-y-3">
+              <div className="max-w-xs space-y-2">
+                <label htmlFor="booking-date" className="text-sm font-medium">
+                  3. Date
+                </label>
+                <Input
+                  id="booking-date"
+                  type="date"
+                  min={minDate}
+                  max={maxDate}
+                  value={selectedDate}
+                  onChange={(event) => setSelectedDate(event.target.value)}
+                />
+              </div>
+
+              <FormField
+                control={form.control}
+                name="starts_at"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>4. Available Time Slots</FormLabel>
+                    {slotsLoading ? (
+                      <p className="text-sm text-muted-foreground">Loading available slots...</p>
+                    ) : slotsError ? (
+                      <Alert variant="destructive">
+                        <AlertDescription>{slotsError}</AlertDescription>
+                      </Alert>
+                    ) : slots.length === 0 ? (
+                      <p className="text-sm text-muted-foreground">
+                        No open slots on this date. Please try another date or doctor.
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
+                        {slots.map((slot) => {
+                          const selected = watchedStartsAt === slot.starts_at;
+                          return (
+                            <Button
+                              key={slot.starts_at}
+                              type="button"
+                              size="sm"
+                              variant={selected ? "default" : "outline"}
+                              className={cn("font-mono text-xs")}
+                              onClick={() => field.onChange(slot.starts_at)}
+                            >
+                              {formatTimeInTimezone(slot.starts_at, clinic.timezone)}
+                            </Button>
+                          );
+                        })}
+                      </div>
+                    )}
+                    {watchedStartsAt ? (
+                      <div className="pt-1">
+                        <Badge variant="secondary">
+                          Selected: {selectedDate} at{" "}
+                          {formatTimeInTimezone(watchedStartsAt, clinic.timezone)} ({clinic.timezone})
+                        </Badge>
+                      </div>
+                    ) : null}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <Separator />
+
+            <div className="space-y-4">
+              <h3 className="text-sm font-medium text-foreground">5. Your Contact Details</h3>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="patient_name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Full name</FormLabel>
+                      <FormControl>
+                        <Input autoComplete="name" placeholder="Your full name" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="patient_phone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Phone number</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="tel"
+                          autoComplete="tel"
+                          placeholder="+62812..."
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={form.control}
+                name="patient_email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email (optional)</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="email"
+                        autoComplete="email"
+                        placeholder="you@example.com"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="patient_notes"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Notes for the clinic (optional)</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        rows={2}
+                        placeholder="Any scheduling preferences or questions (do not include sensitive medical history)."
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </CardContent>
+          <CardFooter className="justify-end">
+            <Button type="submit" disabled={isSubmitting || !watchedStartsAt}>
+              {isSubmitting ? "Submitting booking..." : "Confirm booking"}
+            </Button>
+          </CardFooter>
+        </form>
+      </Form>
+    </Card>
+  );
+}

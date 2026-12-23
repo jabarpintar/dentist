@@ -1,0 +1,135 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { getPublicClinicCatalog } from "@/features/booking/queries/booking-queries";
+import { getPublicClinicBySlug } from "@/lib/tenant/resolve-slug";
+import { formatCurrencyAmount } from "@/lib/utils/date";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const clinic = await getPublicClinicBySlug(slug);
+  if (!clinic) {
+    return { title: "Clinic Not Found" };
+  }
+  return {
+    title: clinic.name,
+    description: clinic.description ?? `Book a dental appointment at ${clinic.name}.`,
+  };
+}
+
+export default async function PublicClinicHomePage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const [clinic, catalog] = await Promise.all([
+    getPublicClinicBySlug(slug),
+    getPublicClinicCatalog(slug),
+  ]);
+
+  if (!clinic || !catalog) {
+    notFound();
+  }
+
+  return (
+    <div className="space-y-8">
+      <section className="rounded-lg border border-border bg-background p-6">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="space-y-2">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">{clinic.name}</h1>
+            {clinic.description ? (
+              <p className="max-w-2xl text-sm text-muted-foreground">{clinic.description}</p>
+            ) : null}
+            <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+              {clinic.address ? <span>{clinic.address}</span> : null}
+              {clinic.phone ? <span>{clinic.phone}</span> : null}
+              {clinic.email ? <span>{clinic.email}</span> : null}
+            </div>
+          </div>
+          <Button asChild>
+            <Link href={`/${clinic.slug}/book`}>Book an appointment</Link>
+          </Button>
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-lg font-semibold tracking-tight">Services</h2>
+        {catalog.services.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No services listed yet.</p>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {catalog.services.map((service) => {
+              const price = formatCurrencyAmount(
+                service.display_price_amount,
+                service.display_price_currency
+              );
+              return (
+                <Card key={service.id}>
+                  <CardHeader className="pb-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <CardTitle className="text-base">{service.name}</CardTitle>
+                      <Badge variant="outline">{service.duration_minutes} min</Badge>
+                    </div>
+                    {price ? (
+                      <CardDescription className="font-medium text-foreground">
+                        {price}
+                      </CardDescription>
+                    ) : null}
+                  </CardHeader>
+                  <CardContent className="flex flex-col justify-between gap-3">
+                    {service.description ? (
+                      <p className="text-sm text-muted-foreground">{service.description}</p>
+                    ) : null}
+                    <div>
+                      <Button asChild size="sm" variant="outline">
+                        <Link href={`/${clinic.slug}/book?service=${service.id}`}>
+                          Book this service
+                        </Link>
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-lg font-semibold tracking-tight">Doctors</h2>
+        {catalog.doctors.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No doctors listed yet.</p>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {catalog.doctors.map((doctor) => (
+              <Card key={doctor.id}>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base">{doctor.full_name}</CardTitle>
+                  {doctor.specialty ? <CardDescription>{doctor.specialty}</CardDescription> : null}
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {doctor.bio ? (
+                    <p className="text-sm text-muted-foreground">{doctor.bio}</p>
+                  ) : null}
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={`/${clinic.slug}/book?doctor=${doctor.id}`}>
+                      Book with {doctor.full_name}
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
