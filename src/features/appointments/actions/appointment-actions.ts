@@ -45,19 +45,21 @@ export async function createManualAppointmentAction(
 
   const supabase = await createSupabaseServerClient();
 
-  const { data: service, error: serviceError } = await supabase
-    .from("services")
-    .select("id, duration_minutes")
+  const { data: pairing, error: pairingError } = await supabase
+    .from("doctor_services")
+    .select("doctor_id, doctors!inner(is_active), services!inner(duration_minutes, is_active)")
     .eq("clinic_id", context.clinicId)
-    .eq("id", parsed.data.service_id)
-    .eq("is_active", true)
+    .eq("doctor_id", parsed.data.doctor_id)
+    .eq("service_id", parsed.data.service_id)
     .maybeSingle();
 
-  if (serviceError) {
-    return mapPostgresError(serviceError);
+  if (pairingError) {
+    return mapPostgresError(pairingError);
   }
-  if (!service) {
-    return fail("NOT_FOUND", "Selected service is unavailable.");
+  const pairedDoctor = Array.isArray(pairing?.doctors) ? pairing?.doctors[0] : pairing?.doctors;
+  const pairedService = Array.isArray(pairing?.services) ? pairing?.services[0] : pairing?.services;
+  if (!pairing || !pairedDoctor?.is_active || !pairedService?.is_active) {
+    return fail("VALIDATION_ERROR", "Selected doctor and service pairing is unavailable.");
   }
 
   let patientId = parsed.data.patient_id || "";
@@ -78,12 +80,13 @@ export async function createManualAppointmentAction(
 
     if (patientError) {
       if (patientError.code === "23505") {
-        const normalizedDigits = phone.replace(/[^0-9+]/g, "");
+        // Matches public.normalize_phone(text) without interpolating raw input into .or()
+        const normalizedDigits = phone.replace(/[^0-9]/g, "");
         const { data: existingPatient } = await supabase
           .from("patients")
           .select("id")
           .eq("clinic_id", context.clinicId)
-          .or(`phone.eq.${phone},normalized_phone.eq.${normalizedDigits}`)
+          .eq("normalized_phone", normalizedDigits)
           .limit(1)
           .maybeSingle();
 
@@ -103,7 +106,7 @@ export async function createManualAppointmentAction(
     }
   }
 
-  const endsAt = addMinutesIso(parsed.data.starts_at, service.duration_minutes);
+  const endsAt = addMinutesIso(parsed.data.starts_at, pairedService.duration_minutes);
   const { data: created, error } = await supabase
     .from("appointments")
     .insert({
