@@ -88,6 +88,12 @@ export async function createPublicBookingAction(
   });
 
   if (error) {
+    if (error.code === "P0001") {
+      return fail(
+        "RATE_LIMITED",
+        "You already have the maximum number of active upcoming bookings at this clinic. Please contact the clinic or cancel an existing booking first."
+      );
+    }
     if (error.code === "23P01") {
       return fail(
         "CONFLICT",
@@ -188,6 +194,12 @@ export async function reschedulePublicBookingAction(
   });
 
   if (error) {
+    if (error.code === "P0001") {
+      return fail(
+        "RATE_LIMITED",
+        "You already have the maximum number of active upcoming bookings at this clinic. Please contact the clinic or cancel an existing booking first."
+      );
+    }
     if (error.code === "23P01") {
       return fail(
         "CONFLICT",

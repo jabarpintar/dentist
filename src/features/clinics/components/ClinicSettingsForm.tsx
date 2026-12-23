@@ -29,6 +29,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { updateClinicSettingsAction } from "@/features/clinics/actions/clinic-actions";
 import type { ClinicSettingsRecord } from "@/features/clinics/queries/clinic-queries";
 import {
+  BUFFER_MINUTE_OPTIONS,
   COMMON_TIMEZONES,
   SLOT_INTERVAL_OPTIONS,
   updateClinicSettingsSchema,
@@ -44,6 +45,7 @@ const SETTINGS_FIELDS = new Set<keyof UpdateClinicSettingsInput>([
   "address",
   "description",
   "slot_interval_minutes",
+  "buffer_minutes",
   "min_booking_notice_minutes",
   "max_booking_advance_days",
   "doctor_can_manage_own_overrides",
@@ -76,6 +78,7 @@ export function ClinicSettingsForm({ clinic }: ClinicSettingsFormProps) {
       address: clinic.address ?? "",
       description: clinic.description ?? "",
       slot_interval_minutes: clinic.slot_interval_minutes,
+      buffer_minutes: clinic.buffer_minutes,
       min_booking_notice_minutes: clinic.min_booking_notice_minutes,
       max_booking_advance_days: clinic.max_booking_advance_days,
       doctor_can_manage_own_overrides: clinic.doctor_can_manage_own_overrides,
@@ -257,13 +260,13 @@ export function ClinicSettingsForm({ clinic }: ClinicSettingsFormProps) {
 
             <Separator />
 
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <FormField
                 control={form.control}
                 name="slot_interval_minutes"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Slot interval (minutes)</FormLabel>
+                    <FormLabel>Slot interval (min)</FormLabel>
                     <FormControl>
                       <select
                         className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -273,6 +276,30 @@ export function ClinicSettingsForm({ clinic }: ClinicSettingsFormProps) {
                         {SLOT_INTERVAL_OPTIONS.map((minutes) => (
                           <option key={minutes} value={minutes}>
                             {minutes} min
+                          </option>
+                        ))}
+                      </select>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="buffer_minutes"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Sterilization buffer</FormLabel>
+                    <FormControl>
+                      <select
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                        value={String(field.value)}
+                        onChange={(event) => field.onChange(Number(event.target.value))}
+                      >
+                        {BUFFER_MINUTE_OPTIONS.map((minutes) => (
+                          <option key={minutes} value={minutes}>
+                            {minutes === 0 ? "None (0 min)" : `${minutes} min`}
                           </option>
                         ))}
                       </select>

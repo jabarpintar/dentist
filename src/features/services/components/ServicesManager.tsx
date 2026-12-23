@@ -28,6 +28,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
   createServiceAction,
+  seedStarterServicesAction,
   toggleServiceActiveAction,
   updateServiceAction,
 } from "@/features/services/actions/service-actions";
@@ -152,6 +153,26 @@ export function ServicesManager({ services, canManage }: ServicesManagerProps) {
         result.data.is_active
           ? `${service.name} activated.`
           : `${service.name} deactivated.`
+      );
+      router.refresh();
+    });
+  }
+
+  function handleSeedStarterServices() {
+    setFormError(null);
+    setStatusMessage(null);
+
+    startTransition(async () => {
+      const result = await seedStarterServicesAction();
+      if (!result.ok) {
+        setFormError(result.message);
+        return;
+      }
+
+      setStatusMessage(
+        result.data.addedCount > 0
+          ? `Added ${result.data.addedCount} starter dental services.`
+          : "Starter services are already present."
       );
       router.refresh();
     });
@@ -319,7 +340,20 @@ export function ServicesManager({ services, canManage }: ServicesManagerProps) {
         </CardHeader>
         <CardContent>
           {services.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No services added yet.</p>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted-foreground">No services added yet.</p>
+              {canManage ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleSeedStarterServices}
+                  disabled={isPending}
+                >
+                  {isPending ? "Loading..." : "Load starter dental services"}
+                </Button>
+              ) : null}
+            </div>
           ) : (
             <div className="divide-y divide-border">
               {services.map((service) => {

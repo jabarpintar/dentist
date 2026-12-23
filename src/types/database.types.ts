@@ -33,6 +33,7 @@ export interface Database {
           description: string | null;
           logo_path: string | null;
           slot_interval_minutes: number;
+          buffer_minutes: number;
           min_booking_notice_minutes: number;
           max_booking_advance_days: number;
           doctor_can_manage_own_overrides: boolean;
@@ -51,6 +52,7 @@ export interface Database {
           description?: string | null;
           logo_path?: string | null;
           slot_interval_minutes?: number;
+          buffer_minutes?: number;
           min_booking_notice_minutes?: number;
           max_booking_advance_days?: number;
           doctor_can_manage_own_overrides?: boolean;
@@ -69,6 +71,7 @@ export interface Database {
           description?: string | null;
           logo_path?: string | null;
           slot_interval_minutes?: number;
+          buffer_minutes?: number;
           min_booking_notice_minutes?: number;
           max_booking_advance_days?: number;
           doctor_can_manage_own_overrides?: boolean;
@@ -565,6 +568,7 @@ export interface Database {
           description: string | null;
           logo_path: string | null;
           slot_interval_minutes: number;
+          buffer_minutes: number;
           min_booking_notice_minutes: number;
           max_booking_advance_days: number;
         }[];

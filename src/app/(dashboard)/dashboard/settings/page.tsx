@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ClinicLogoCard } from "@/features/clinics/components/ClinicLogoCard";
 import { ClinicSettingsForm } from "@/features/clinics/components/ClinicSettingsForm";
+import { ShareBookingCard } from "@/features/clinics/components/ShareBookingCard";
 import { getClinicSettings } from "@/features/clinics/queries/clinic-queries";
 import { getActiveClinicContext } from "@/lib/auth/session";
 import { getClinicAssetPublicUrl } from "@/lib/supabase/storage";
@@ -48,6 +49,7 @@ export default async function DashboardSettingsPage() {
         title="Clinic Settings"
         description="Configure your public clinic identity, contact details, and booking window rules."
       />
+      <ShareBookingCard clinicSlug={clinic.slug} />
       <ClinicLogoCard clinicName={clinic.name} logoUrl={logoUrl} />
       <ClinicSettingsForm clinic={clinic} />
     </>

@@ -19,6 +19,7 @@ export const COMMON_TIMEZONES = [
 ] as const;
 
 export const SLOT_INTERVAL_OPTIONS = [5, 10, 15, 20, 30, 60] as const;
+export const BUFFER_MINUTE_OPTIONS = [0, 5, 10, 15, 20, 30] as const;
 
 export const createClinicSchema = z.object({
   name: z.string().trim().min(2, "Clinic name must be at least 2 characters.").max(120),
@@ -42,6 +43,11 @@ export const updateClinicSettingsSchema = createClinicSchema.extend({
       (value) => (SLOT_INTERVAL_OPTIONS as readonly number[]).includes(value),
       "Slot interval must be 5, 10, 15, 20, 30, or 60 minutes."
     ),
+  buffer_minutes: z.coerce
+    .number()
+    .int()
+    .min(0, "Buffer time cannot be negative.")
+    .max(60, "Buffer time cannot exceed 60 minutes."),
   min_booking_notice_minutes: z.coerce
     .number()
     .int()

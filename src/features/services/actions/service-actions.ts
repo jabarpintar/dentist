@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { requireActionClinicContext } from "@/lib/auth/action-guard";
 import { getActiveClinicContext } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { fail, mapPostgresError, type ActionResult } from "@/types/action";
@@ -149,4 +150,72 @@ export async function toggleServiceActiveAction(
 
   revalidateServicePaths(context.clinicSlug);
   return { ok: true, data: updated };
+}
+
+const STARTER_DENTAL_SERVICES = [
+  {
+    name: "Dental Consultation & Check-up",
+    description: "Routine oral examination and treatment consultation.",
+    duration_minutes: 30,
+    display_price_amount: 150000,
+    display_price_currency: "IDR",
+  },
+  {
+    name: "Scaling & Polishing",
+    description: "Professional plaque and tartar removal with polishing.",
+    duration_minutes: 45,
+    display_price_amount: 350000,
+    display_price_currency: "IDR",
+  },
+  {
+    name: "Composite Tooth Filling",
+    description: "Tooth-colored restoration for cavities.",
+    duration_minutes: 45,
+    display_price_amount: 400000,
+    display_price_currency: "IDR",
+  },
+  {
+    name: "Simple Tooth Extraction",
+    description: "Standard non-surgical tooth removal.",
+    duration_minutes: 30,
+    display_price_amount: 350000,
+    display_price_currency: "IDR",
+  },
+] as const;
+
+export async function seedStarterServicesAction(): Promise<ActionResult<{ addedCount: number }>> {
+  const guard = await requireActionClinicContext(
+    ["clinic_admin"],
+    "Only clinic administrators can load starter services."
+  );
+  if (!guard.ok) {
+    return guard;
+  }
+  const { context } = guard;
+
+  const supabase = await createSupabaseServerClient();
+  const { data: existing } = await supabase
+    .from("services")
+    .select("name")
+    .eq("clinic_id", context.clinicId);
+
+  const existingNames = new Set((existing ?? []).map((item) => item.name.toLowerCase()));
+  const toInsert = STARTER_DENTAL_SERVICES.filter(
+    (item) => !existingNames.has(item.name.toLowerCase())
+  ).map((item) => ({
+    clinic_id: context.clinicId,
+    ...item,
+  }));
+
+  if (toInsert.length === 0) {
+    return { ok: true, data: { addedCount: 0 } };
+  }
+
+  const { error } = await supabase.from("services").insert(toInsert);
+  if (error) {
+    return mapPostgresError(error);
+  }
+
+  revalidateServicePaths(context.clinicSlug);
+  return { ok: true, data: { addedCount: toInsert.length } };
 }

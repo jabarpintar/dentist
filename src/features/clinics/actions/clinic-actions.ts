@@ -106,6 +106,7 @@ export async function updateClinicSettingsAction(
       address: parsed.data.address || null,
       description: parsed.data.description || null,
       slot_interval_minutes: parsed.data.slot_interval_minutes,
+      buffer_minutes: parsed.data.buffer_minutes,
       min_booking_notice_minutes: parsed.data.min_booking_notice_minutes,
       max_booking_advance_days: parsed.data.max_booking_advance_days,
       doctor_can_manage_own_overrides: parsed.data.doctor_can_manage_own_overrides,
