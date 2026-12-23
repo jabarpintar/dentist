@@ -36,9 +36,10 @@ export async function updateSupabaseSession(request: NextRequest): Promise<NextR
 
   const { pathname } = request.nextUrl;
   const isDashboardRoute = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
+  const isOnboardingRoute = pathname === "/onboarding";
   const isAuthRoute = AUTH_ROUTES.has(pathname);
 
-  if (isDashboardRoute && !user) {
+  if ((isDashboardRoute || isOnboardingRoute) && !user) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/login";
     redirectUrl.searchParams.set("next", pathname);

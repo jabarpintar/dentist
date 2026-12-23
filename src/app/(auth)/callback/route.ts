@@ -1,17 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-
-function getSafeRedirectPath(rawNext: string | null): string {
-  if (!rawNext || !rawNext.startsWith("/") || rawNext.startsWith("//")) {
-    return "/dashboard";
-  }
-  return rawNext;
-}
+import { getSafeInternalRedirect } from "@/lib/utils/safe-redirect";
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   const { searchParams, origin } = request.nextUrl;
   const code = searchParams.get("code");
-  const nextPath = getSafeRedirectPath(searchParams.get("next"));
+  const nextPath = getSafeInternalRedirect(searchParams.get("next"), "/dashboard");
 
   if (code) {
     const supabase = await createSupabaseServerClient();
