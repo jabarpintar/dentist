@@ -1,0 +1,608 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
+
+export type ClinicRole = "clinic_admin" | "doctor" | "receptionist";
+
+export type AppointmentStatus =
+  | "pending"
+  | "confirmed"
+  | "checked_in"
+  | "completed"
+  | "cancelled"
+  | "no_show";
+
+export type AppointmentSource = "public_booking" | "dashboard";
+
+export interface Database {
+  public: {
+    Tables: {
+      clinics: {
+        Row: {
+          id: string;
+          name: string;
+          slug: string;
+          timezone: string;
+          phone: string | null;
+          email: string | null;
+          address: string | null;
+          description: string | null;
+          logo_path: string | null;
+          slot_interval_minutes: number;
+          min_booking_notice_minutes: number;
+          max_booking_advance_days: number;
+          doctor_can_manage_own_overrides: boolean;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          slug: string;
+          timezone?: string;
+          phone?: string | null;
+          email?: string | null;
+          address?: string | null;
+          description?: string | null;
+          logo_path?: string | null;
+          slot_interval_minutes?: number;
+          min_booking_notice_minutes?: number;
+          max_booking_advance_days?: number;
+          doctor_can_manage_own_overrides?: boolean;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          slug?: string;
+          timezone?: string;
+          phone?: string | null;
+          email?: string | null;
+          address?: string | null;
+          description?: string | null;
+          logo_path?: string | null;
+          slot_interval_minutes?: number;
+          min_booking_notice_minutes?: number;
+          max_booking_advance_days?: number;
+          doctor_can_manage_own_overrides?: boolean;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      profiles: {
+        Row: {
+          id: string;
+          full_name: string;
+          avatar_path: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id: string;
+          full_name?: string;
+          avatar_path?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          full_name?: string;
+          avatar_path?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      clinic_members: {
+        Row: {
+          id: string;
+          clinic_id: string;
+          user_id: string;
+          role: ClinicRole;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          clinic_id: string;
+          user_id: string;
+          role: ClinicRole;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          clinic_id?: string;
+          user_id?: string;
+          role?: ClinicRole;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "clinic_members_clinic_id_fkey";
+            columns: ["clinic_id"];
+            isOneToOne: false;
+            referencedRelation: "clinics";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "clinic_members_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      doctors: {
+        Row: {
+          id: string;
+          clinic_id: string;
+          member_id: string | null;
+          full_name: string;
+          specialty: string | null;
+          bio: string | null;
+          avatar_path: string | null;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          clinic_id: string;
+          member_id?: string | null;
+          full_name: string;
+          specialty?: string | null;
+          bio?: string | null;
+          avatar_path?: string | null;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          clinic_id?: string;
+          member_id?: string | null;
+          full_name?: string;
+          specialty?: string | null;
+          bio?: string | null;
+          avatar_path?: string | null;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "doctors_clinic_id_fkey";
+            columns: ["clinic_id"];
+            isOneToOne: false;
+            referencedRelation: "clinics";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "doctors_member_same_clinic_fk";
+            columns: ["clinic_id", "member_id"];
+            isOneToOne: false;
+            referencedRelation: "clinic_members";
+            referencedColumns: ["clinic_id", "id"];
+          },
+        ];
+      };
+      services: {
+        Row: {
+          id: string;
+          clinic_id: string;
+          name: string;
+          description: string | null;
+          duration_minutes: number;
+          display_price_amount: number | null;
+          display_price_currency: string;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          clinic_id: string;
+          name: string;
+          description?: string | null;
+          duration_minutes: number;
+          display_price_amount?: number | null;
+          display_price_currency?: string;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          clinic_id?: string;
+          name?: string;
+          description?: string | null;
+          duration_minutes?: number;
+          display_price_amount?: number | null;
+          display_price_currency?: string;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "services_clinic_id_fkey";
+            columns: ["clinic_id"];
+            isOneToOne: false;
+            referencedRelation: "clinics";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      doctor_services: {
+        Row: {
+          clinic_id: string;
+          doctor_id: string;
+          service_id: string;
+          created_at: string;
+        };
+        Insert: {
+          clinic_id: string;
+          doctor_id: string;
+          service_id: string;
+          created_at?: string;
+        };
+        Update: {
+          clinic_id?: string;
+          doctor_id?: string;
+          service_id?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "doctor_services_doctor_fk";
+            columns: ["clinic_id", "doctor_id"];
+            isOneToOne: false;
+            referencedRelation: "doctors";
+            referencedColumns: ["clinic_id", "id"];
+          },
+          {
+            foreignKeyName: "doctor_services_service_fk";
+            columns: ["clinic_id", "service_id"];
+            isOneToOne: false;
+            referencedRelation: "services";
+            referencedColumns: ["clinic_id", "id"];
+          },
+        ];
+      };
+      doctor_schedules: {
+        Row: {
+          id: string;
+          clinic_id: string;
+          doctor_id: string;
+          day_of_week: number;
+          start_time: string;
+          end_time: string;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          clinic_id: string;
+          doctor_id: string;
+          day_of_week: number;
+          start_time: string;
+          end_time: string;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          clinic_id?: string;
+          doctor_id?: string;
+          day_of_week?: number;
+          start_time?: string;
+          end_time?: string;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "doctor_schedules_doctor_fk";
+            columns: ["clinic_id", "doctor_id"];
+            isOneToOne: false;
+            referencedRelation: "doctors";
+            referencedColumns: ["clinic_id", "id"];
+          },
+        ];
+      };
+      schedule_overrides: {
+        Row: {
+          id: string;
+          clinic_id: string;
+          doctor_id: string;
+          override_date: string;
+          is_day_off: boolean;
+          start_time: string | null;
+          end_time: string | null;
+          reason: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          clinic_id: string;
+          doctor_id: string;
+          override_date: string;
+          is_day_off?: boolean;
+          start_time?: string | null;
+          end_time?: string | null;
+          reason?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          clinic_id?: string;
+          doctor_id?: string;
+          override_date?: string;
+          is_day_off?: boolean;
+          start_time?: string | null;
+          end_time?: string | null;
+          reason?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "schedule_overrides_doctor_fk";
+            columns: ["clinic_id", "doctor_id"];
+            isOneToOne: false;
+            referencedRelation: "doctors";
+            referencedColumns: ["clinic_id", "id"];
+          },
+        ];
+      };
+      patients: {
+        Row: {
+          id: string;
+          clinic_id: string;
+          full_name: string;
+          phone: string;
+          normalized_phone: string;
+          email: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          clinic_id: string;
+          full_name: string;
+          phone: string;
+          normalized_phone?: string;
+          email?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          clinic_id?: string;
+          full_name?: string;
+          phone?: string;
+          normalized_phone?: string;
+          email?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "patients_clinic_id_fkey";
+            columns: ["clinic_id"];
+            isOneToOne: false;
+            referencedRelation: "clinics";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      appointments: {
+        Row: {
+          id: string;
+          clinic_id: string;
+          doctor_id: string;
+          service_id: string;
+          patient_id: string;
+          starts_at: string;
+          ends_at: string;
+          status: AppointmentStatus;
+          source: AppointmentSource;
+          booking_token: string;
+          patient_notes: string | null;
+          created_by_user_id: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          clinic_id: string;
+          doctor_id: string;
+          service_id: string;
+          patient_id: string;
+          starts_at: string;
+          ends_at: string;
+          status?: AppointmentStatus;
+          source: AppointmentSource;
+          booking_token?: string;
+          patient_notes?: string | null;
+          created_by_user_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          clinic_id?: string;
+          doctor_id?: string;
+          service_id?: string;
+          patient_id?: string;
+          starts_at?: string;
+          ends_at?: string;
+          status?: AppointmentStatus;
+          source?: AppointmentSource;
+          booking_token?: string;
+          patient_notes?: string | null;
+          created_by_user_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "appointments_doctor_fk";
+            columns: ["clinic_id", "doctor_id"];
+            isOneToOne: false;
+            referencedRelation: "doctors";
+            referencedColumns: ["clinic_id", "id"];
+          },
+          {
+            foreignKeyName: "appointments_service_fk";
+            columns: ["clinic_id", "service_id"];
+            isOneToOne: false;
+            referencedRelation: "services";
+            referencedColumns: ["clinic_id", "id"];
+          },
+          {
+            foreignKeyName: "appointments_patient_fk";
+            columns: ["clinic_id", "patient_id"];
+            isOneToOne: false;
+            referencedRelation: "patients";
+            referencedColumns: ["clinic_id", "id"];
+          },
+        ];
+      };
+    };
+    Views: Record<string, never>;
+    Functions: {
+      create_clinic_with_admin: {
+        Args: {
+          p_name: string;
+          p_slug: string;
+          p_timezone?: string;
+          p_phone?: string | null;
+          p_email?: string | null;
+          p_address?: string | null;
+        };
+        Returns: {
+          clinic_id: string;
+          slug: string;
+        }[];
+      };
+      get_public_clinic_by_slug: {
+        Args: {
+          p_slug: string;
+        };
+        Returns: {
+          id: string;
+          name: string;
+          slug: string;
+          timezone: string;
+          phone: string | null;
+          email: string | null;
+          address: string | null;
+          description: string | null;
+          logo_path: string | null;
+          slot_interval_minutes: number;
+          min_booking_notice_minutes: number;
+          max_booking_advance_days: number;
+        }[];
+      };
+      get_public_clinic_catalog: {
+        Args: {
+          p_slug: string;
+        };
+        Returns: Json | null;
+      };
+      get_available_slots: {
+        Args: {
+          p_slug: string;
+          p_doctor_id: string;
+          p_service_id: string;
+          p_date: string;
+        };
+        Returns: {
+          starts_at: string;
+          ends_at: string;
+        }[];
+      };
+      create_public_booking: {
+        Args: {
+          p_slug: string;
+          p_doctor_id: string;
+          p_service_id: string;
+          p_starts_at: string;
+          p_patient_name: string;
+          p_patient_phone: string;
+          p_patient_email?: string | null;
+          p_patient_notes?: string | null;
+        };
+        Returns: {
+          appointment_id: string;
+          booking_token: string;
+          starts_at: string;
+          ends_at: string;
+          status: AppointmentStatus;
+          clinic_slug: string;
+        }[];
+      };
+      get_public_booking_confirmation: {
+        Args: {
+          p_slug: string;
+          p_appointment_id: string;
+          p_booking_token: string;
+        };
+        Returns: {
+          appointment_id: string;
+          clinic_name: string;
+          clinic_slug: string;
+          clinic_timezone: string;
+          clinic_address: string | null;
+          clinic_phone: string | null;
+          doctor_name: string;
+          service_name: string;
+          duration_minutes: number;
+          patient_name: string;
+          starts_at: string;
+          ends_at: string;
+          status: AppointmentStatus;
+        }[];
+      };
+      is_clinic_member: {
+        Args: { p_clinic_id: string };
+        Returns: boolean;
+      };
+      has_clinic_role: {
+        Args: { p_clinic_id: string; p_roles: ClinicRole[] };
+        Returns: boolean;
+      };
+      is_reserved_slug: {
+        Args: { p_slug: string };
+        Returns: boolean;
+      };
+    };
+    Enums: {
+      clinic_role: ClinicRole;
+      appointment_status: AppointmentStatus;
+      appointment_source: AppointmentSource;
+    };
+    CompositeTypes: Record<string, never>;
+  };
+}

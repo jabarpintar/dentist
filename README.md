@@ -3,7 +3,7 @@
 Multi-tenant SaaS booking platform for dental clinics.
 
 - **Project / Repo / Supabase:** `dentist`
-- **Status:** Foundation only (folder structure and architecture specs; application code not scaffolded yet)
+- **Status:** Next.js 15 scaffold, core Supabase SSR/auth libraries, and initial SQL migrations + RLS tests are in place.
 
 ## Tech Stack
 
@@ -30,23 +30,24 @@ Multi-tenant SaaS booking platform for dental clinics.
 
 ## Environment Variables
 
-Configure in `.env.local` (never commit secrets):
+Copy `.env.example` to `.env.local` and fill in values (never commit secrets):
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY` (server-only; restricted use)
 - `NEXT_PUBLIC_APP_URL`
 
-## Running Locally (Once Scaffolded)
+## Running Locally
 
 ```bash
 pnpm install
+cp .env.example .env.local
 supabase start
 supabase db reset
 pnpm dev
 ```
 
-## Verification (Once Scaffolded)
+## Verification
 
 ```bash
 pnpm typecheck
