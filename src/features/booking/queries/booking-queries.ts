@@ -72,3 +72,36 @@ export async function getPublicBookingConfirmation(
 
   return data[0] ?? null;
 }
+
+export interface PublicBookingRescheduleContext {
+  doctor_id: string;
+  service_id: string;
+  max_booking_advance_days: number;
+}
+
+export async function getPublicBookingRescheduleContext(
+  rawSlug: string,
+  rawAppointmentId: string,
+  rawToken: string
+): Promise<PublicBookingRescheduleContext | null> {
+  const parsedSlug = slugSchema.safeParse(rawSlug);
+  const parsedId = uuidSchema.safeParse(rawAppointmentId);
+  const trimmedToken = rawToken.trim();
+
+  if (!parsedSlug.success || !parsedId.success || trimmedToken.length < 16) {
+    return null;
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("get_public_booking_reschedule_context", {
+    p_slug: parsedSlug.data,
+    p_appointment_id: parsedId.data,
+    p_booking_token: trimmedToken,
+  });
+
+  if (error || !data || data.length === 0) {
+    return null;
+  }
+
+  return data[0] ?? null;
+}

@@ -55,6 +55,15 @@ export const cancelPublicBookingSchema = z.object({
   booking_token: z.string().trim().min(16, "Invalid booking token."),
 });
 
+export const reschedulePublicBookingSchema = z.object({
+  slug: slugSchema,
+  appointment_id: uuidSchema,
+  booking_token: z.string().trim().min(16, "Invalid booking token."),
+  new_starts_at: z
+    .string()
+    .datetime({ offset: true, message: "Please select a new available time slot." }),
+});
+
 export const createPublicBookingSchema = z.object({
   slug: slugSchema,
   doctor_id: uuidSchema,
@@ -73,4 +82,5 @@ export type PublicClinicCatalog = z.infer<typeof publicClinicCatalogSchema>;
 export type FetchAvailableSlotsInput = z.infer<typeof fetchAvailableSlotsSchema>;
 export type FetchNextAvailableDatesInput = z.infer<typeof fetchNextAvailableDatesSchema>;
 export type CancelPublicBookingInput = z.infer<typeof cancelPublicBookingSchema>;
+export type ReschedulePublicBookingInput = z.infer<typeof reschedulePublicBookingSchema>;
 export type CreatePublicBookingInput = z.infer<typeof createPublicBookingSchema>;

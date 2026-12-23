@@ -147,6 +147,50 @@ export interface Database {
           },
         ];
       };
+      clinic_invitations: {
+        Row: {
+          id: string;
+          clinic_id: string;
+          email: string;
+          role: ClinicRole;
+          invite_token: string;
+          invited_by_user_id: string | null;
+          expires_at: string;
+          accepted_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          clinic_id: string;
+          email: string;
+          role: ClinicRole;
+          invite_token?: string;
+          invited_by_user_id?: string | null;
+          expires_at?: string;
+          accepted_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          clinic_id?: string;
+          email?: string;
+          role?: ClinicRole;
+          invite_token?: string;
+          invited_by_user_id?: string | null;
+          expires_at?: string;
+          accepted_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "clinic_invitations_clinic_id_fkey";
+            columns: ["clinic_id"];
+            isOneToOne: false;
+            referencedRelation: "clinics";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       doctors: {
         Row: {
           id: string;
@@ -567,6 +611,55 @@ export interface Database {
         Returns: {
           appointment_id: string;
           status: AppointmentStatus;
+        }[];
+      };
+      get_public_booking_reschedule_context: {
+        Args: {
+          p_slug: string;
+          p_appointment_id: string;
+          p_booking_token: string;
+        };
+        Returns: {
+          doctor_id: string;
+          service_id: string;
+          max_booking_advance_days: number;
+        }[];
+      };
+      reschedule_public_booking: {
+        Args: {
+          p_slug: string;
+          p_appointment_id: string;
+          p_booking_token: string;
+          p_new_starts_at: string;
+        };
+        Returns: {
+          appointment_id: string;
+          starts_at: string;
+          ends_at: string;
+        }[];
+      };
+      get_clinic_invitation_preview: {
+        Args: {
+          p_token: string;
+        };
+        Returns: {
+          clinic_name: string;
+          clinic_slug: string;
+          email: string;
+          role: ClinicRole;
+          expires_at: string;
+          is_accepted: boolean;
+          is_expired: boolean;
+        }[];
+      };
+      accept_clinic_invitation: {
+        Args: {
+          p_token: string;
+        };
+        Returns: {
+          clinic_id: string;
+          clinic_slug: string;
+          role: ClinicRole;
         }[];
       };
       create_public_booking: {

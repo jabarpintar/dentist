@@ -8,10 +8,12 @@ import {
   createPublicBookingSchema,
   fetchAvailableSlotsSchema,
   fetchNextAvailableDatesSchema,
+  reschedulePublicBookingSchema,
   type CancelPublicBookingInput,
   type CreatePublicBookingInput,
   type FetchAvailableSlotsInput,
   type FetchNextAvailableDatesInput,
+  type ReschedulePublicBookingInput,
 } from "@/features/booking/schemas/booking-schemas";
 
 export interface AvailableSlot {
@@ -167,4 +169,45 @@ export async function cancelPublicBookingAction(
 
   revalidatePath(`/${parsed.data.slug}/booking/${parsed.data.appointment_id}`);
   return { ok: true, data: { appointment_id: cancelled.appointment_id } };
+}
+
+export async function reschedulePublicBookingAction(
+  input: ReschedulePublicBookingInput
+): Promise<ActionResult<{ appointment_id: string; starts_at: string; ends_at: string }>> {
+  const parsed = reschedulePublicBookingSchema.safeParse(input);
+  if (!parsed.success) {
+    return fail("VALIDATION_ERROR", "Please select a valid new time slot.");
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("reschedule_public_booking", {
+    p_slug: parsed.data.slug,
+    p_appointment_id: parsed.data.appointment_id,
+    p_booking_token: parsed.data.booking_token,
+    p_new_starts_at: parsed.data.new_starts_at,
+  });
+
+  if (error) {
+    if (error.code === "23P01") {
+      return fail(
+        "CONFLICT",
+        "That time slot was just taken. Please pick another available slot."
+      );
+    }
+    if (error.code === "22023") {
+      return fail(
+        "VALIDATION_ERROR",
+        "Online rescheduling is only available for upcoming pending or confirmed appointments at least 2 hours before start time."
+      );
+    }
+    return mapPostgresError(error);
+  }
+
+  const rescheduled = data?.[0];
+  if (!rescheduled) {
+    return fail("NOT_FOUND", "Booking confirmation not found.");
+  }
+
+  revalidatePath(`/${parsed.data.slug}/booking/${parsed.data.appointment_id}`);
+  return { ok: true, data: rescheduled };
 }

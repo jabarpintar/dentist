@@ -12,9 +12,17 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { BookingConfirmationActions } from "@/features/booking/components/BookingConfirmationActions";
-import { getPublicBookingConfirmation } from "@/features/booking/queries/booking-queries";
+import {
+  getPublicBookingConfirmation,
+  getPublicBookingRescheduleContext,
+} from "@/features/booking/queries/booking-queries";
 import { APPOINTMENT_STATUS_LABELS } from "@/lib/constants/clinic";
-import { formatDateTimeInTimezone, formatTimeInTimezone } from "@/lib/utils/date";
+import {
+  addDaysToIsoDate,
+  formatDateTimeInTimezone,
+  formatTimeInTimezone,
+  getTodayIsoInTimezone,
+} from "@/lib/utils/date";
 
 export const metadata: Metadata = {
   title: "Booking Confirmation",
@@ -30,10 +38,23 @@ export default async function PublicBookingConfirmationPage({
   const [{ slug, appointmentId }, query] = await Promise.all([params, searchParams]);
   const token = query.token ?? "";
 
-  const confirmation = await getPublicBookingConfirmation(slug, appointmentId, token);
+  const [confirmation, rescheduleContext] = await Promise.all([
+    getPublicBookingConfirmation(slug, appointmentId, token),
+    getPublicBookingRescheduleContext(slug, appointmentId, token),
+  ]);
   if (!confirmation) {
     notFound();
   }
+
+  const minDate = getTodayIsoInTimezone(confirmation.clinic_timezone);
+  const rescheduleConfig = rescheduleContext
+    ? {
+        doctorId: rescheduleContext.doctor_id,
+        serviceId: rescheduleContext.service_id,
+        minDate,
+        maxDate: addDaysToIsoDate(minDate, rescheduleContext.max_booking_advance_days),
+      }
+    : null;
 
   return (
     <Card className="mx-auto max-w-2xl">
@@ -90,9 +111,11 @@ export default async function PublicBookingConfirmationPage({
 
         <BookingConfirmationActions
           clinicSlug={confirmation.clinic_slug}
+          clinicTimezone={confirmation.clinic_timezone}
           appointmentId={confirmation.appointment_id}
           bookingToken={token}
           status={confirmation.status}
+          rescheduleConfig={rescheduleConfig}
           calendarEvent={{
             uid: confirmation.appointment_id,
             title: `${confirmation.service_name} — ${confirmation.clinic_name}`,

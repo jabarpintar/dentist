@@ -30,6 +30,7 @@ import {
   rescheduleAppointmentAction,
   updateAppointmentStatusAction,
 } from "@/features/appointments/actions/appointment-actions";
+import { AppointmentDayTimeline } from "@/features/appointments/components/AppointmentDayTimeline";
 import type {
   AppointmentBookingContext,
   AppointmentListItem,
@@ -85,6 +86,7 @@ export function AppointmentsManager({
   const router = useRouter();
   const canCreateOrReschedule = role === "clinic_admin" || role === "receptionist";
 
+  const [viewMode, setViewMode] = React.useState<"list" | "day">("list");
   const [filterDate, setFilterDate] = React.useState("");
   const [filterDoctorId, setFilterDoctorId] = React.useState("");
   const [filterStatus, setFilterStatus] = React.useState<string>("");
@@ -388,16 +390,39 @@ export function AppointmentsManager({
           ) : null}
         </div>
 
-        {canCreateOrReschedule ? (
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => setShowCreateForm((prev) => !prev)}
-            disabled={activeServices.length === 0}
-          >
-            {showCreateForm ? "Close manual booking" : "New manual booking"}
-          </Button>
-        ) : null}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-md border border-border bg-muted/40 p-0.5">
+            <Button
+              type="button"
+              size="sm"
+              variant={viewMode === "list" ? "default" : "ghost"}
+              className="h-8 px-3 text-xs"
+              onClick={() => setViewMode("list")}
+            >
+              List View
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={viewMode === "day" ? "default" : "ghost"}
+              className="h-8 px-3 text-xs"
+              onClick={() => setViewMode("day")}
+            >
+              Day Schedule
+            </Button>
+          </div>
+
+          {canCreateOrReschedule ? (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => setShowCreateForm((prev) => !prev)}
+              disabled={activeServices.length === 0}
+            >
+              {showCreateForm ? "Close manual booking" : "New manual booking"}
+            </Button>
+          ) : null}
+        </div>
       </div>
 
       {canCreateOrReschedule && showCreateForm ? (
@@ -631,6 +656,16 @@ export function AppointmentsManager({
         </Card>
       ) : null}
 
+      {viewMode === "day" ? (
+        <AppointmentDayTimeline
+          appointments={appointments}
+          doctors={bookingContext.doctors}
+          clinicTimezone={clinicTimezone}
+          todayIso={todayIso}
+          isPending={isPending}
+          onStatusChange={onStatusChange}
+        />
+      ) : (
       <Card>
         <CardHeader>
           <CardTitle>Appointments ({filteredAppointments.length})</CardTitle>
@@ -812,6 +847,7 @@ export function AppointmentsManager({
           )}
         </CardContent>
       </Card>
+      )}
     </div>
   );
 }
