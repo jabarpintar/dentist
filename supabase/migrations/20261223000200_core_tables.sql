@@ -340,7 +340,7 @@ CREATE TABLE public.appointments (
   ends_at timestamptz NOT NULL,
   status public.appointment_status NOT NULL DEFAULT 'pending',
   source public.appointment_source NOT NULL,
-  booking_token text NOT NULL UNIQUE DEFAULT encode(gen_random_bytes(24), 'hex'),
+  booking_token text NOT NULL UNIQUE DEFAULT encode(extensions.gen_random_bytes(24), 'hex'),
   patient_notes text CHECK (patient_notes IS NULL OR char_length(patient_notes) <= 500),
   created_by_user_id uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
