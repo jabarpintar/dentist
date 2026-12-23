@@ -30,7 +30,9 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   createPublicBookingAction,
   getAvailableSlotsAction,
+  getNextAvailableDatesAction,
   type AvailableSlot,
+  type NextAvailableDate,
 } from "@/features/booking/actions/booking-actions";
 import {
   createPublicBookingSchema,
@@ -118,6 +120,7 @@ export function PublicBookingForm({
       : (initialDoctors[0]?.id ?? "");
 
   const [selectedDate, setSelectedDate] = React.useState<string>(minDate);
+  const [nextDates, setNextDates] = React.useState<NextAvailableDate[]>([]);
   const [slots, setSlots] = React.useState<AvailableSlot[]>([]);
   const [slotsLoading, setSlotsLoading] = React.useState(false);
   const [slotsError, setSlotsError] = React.useState<string | null>(null);
@@ -157,6 +160,36 @@ export function PublicBookingForm({
       form.setValue("starts_at", "");
     }
   }, [watchedServiceId, watchedDoctorId, availableDoctors, form]);
+
+  React.useEffect(() => {
+    if (!watchedServiceId || !watchedDoctorId) {
+      setNextDates([]);
+      return;
+    }
+
+    let cancelled = false;
+    void getNextAvailableDatesAction({
+      slug: clinic.slug,
+      service_id: watchedServiceId,
+      doctor_id: watchedDoctorId,
+      from_date: minDate,
+    }).then((result) => {
+      if (cancelled || !result.ok) {
+        return;
+      }
+      setNextDates(result.data);
+      const firstOpen = result.data[0]?.available_date;
+      if (firstOpen) {
+        setSelectedDate((current) =>
+          result.data.some((item) => item.available_date === current) ? current : firstOpen
+        );
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [clinic.slug, watchedServiceId, watchedDoctorId, minDate]);
 
   React.useEffect(() => {
     if (!watchedServiceId || !watchedDoctorId || !selectedDate) {
@@ -305,18 +338,38 @@ export function PublicBookingForm({
             </div>
 
             <div className="space-y-3">
-              <div className="max-w-xs space-y-2">
-                <label htmlFor="booking-date" className="text-sm font-medium">
-                  3. Date
-                </label>
-                <Input
-                  id="booking-date"
-                  type="date"
-                  min={minDate}
-                  max={maxDate}
-                  value={selectedDate}
-                  onChange={(event) => setSelectedDate(event.target.value)}
-                />
+              <div className="space-y-2">
+                <div className="max-w-xs space-y-2">
+                  <label htmlFor="booking-date" className="text-sm font-medium">
+                    3. Date
+                  </label>
+                  <Input
+                    id="booking-date"
+                    type="date"
+                    min={minDate}
+                    max={maxDate}
+                    value={selectedDate}
+                    onChange={(event) => setSelectedDate(event.target.value)}
+                  />
+                </div>
+
+                {nextDates.length > 0 ? (
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    <span className="text-xs text-muted-foreground">Next available:</span>
+                    {nextDates.map((item) => (
+                      <Button
+                        key={item.available_date}
+                        type="button"
+                        size="sm"
+                        variant={selectedDate === item.available_date ? "default" : "outline"}
+                        className="h-7 px-2.5 text-xs"
+                        onClick={() => setSelectedDate(item.available_date)}
+                      >
+                        {item.available_date} ({item.slot_count})
+                      </Button>
+                    ))}
+                  </div>
+                ) : null}
               </div>
 
               <FormField

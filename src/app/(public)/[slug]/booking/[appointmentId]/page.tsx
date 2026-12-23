@@ -11,6 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { BookingConfirmationActions } from "@/features/booking/components/BookingConfirmationActions";
 import { getPublicBookingConfirmation } from "@/features/booking/queries/booking-queries";
 import { APPOINTMENT_STATUS_LABELS } from "@/lib/constants/clinic";
 import { formatDateTimeInTimezone, formatTimeInTimezone } from "@/lib/utils/date";
@@ -86,6 +87,21 @@ export default async function PublicBookingConfirmationPage({
             </div>
           ) : null}
         </dl>
+
+        <BookingConfirmationActions
+          clinicSlug={confirmation.clinic_slug}
+          appointmentId={confirmation.appointment_id}
+          bookingToken={token}
+          status={confirmation.status}
+          calendarEvent={{
+            uid: confirmation.appointment_id,
+            title: `${confirmation.service_name} — ${confirmation.clinic_name}`,
+            description: `Patient: ${confirmation.patient_name}\nDoctor: ${confirmation.doctor_name}\nService: ${confirmation.service_name} (${confirmation.duration_minutes} min)\nReference: ${confirmation.appointment_id}`,
+            location: confirmation.clinic_address,
+            startsAtIso: confirmation.starts_at,
+            endsAtIso: confirmation.ends_at,
+          }}
+        />
       </CardContent>
       <CardFooter className="flex flex-wrap justify-between gap-2">
         <Button asChild variant="outline" size="sm">

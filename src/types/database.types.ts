@@ -543,6 +543,32 @@ export interface Database {
           ends_at: string;
         }[];
       };
+      get_next_available_dates: {
+        Args: {
+          p_slug: string;
+          p_doctor_id: string;
+          p_service_id: string;
+          p_from_date?: string | null;
+          p_scan_days?: number;
+          p_limit?: number;
+        };
+        Returns: {
+          available_date: string;
+          slot_count: number;
+          first_slot_starts_at: string;
+        }[];
+      };
+      cancel_public_booking: {
+        Args: {
+          p_slug: string;
+          p_appointment_id: string;
+          p_booking_token: string;
+        };
+        Returns: {
+          appointment_id: string;
+          status: AppointmentStatus;
+        }[];
+      };
       create_public_booking: {
         Args: {
           p_slug: string;

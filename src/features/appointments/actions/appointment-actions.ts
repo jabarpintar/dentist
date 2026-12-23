@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getActiveClinicContext } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { normalizeIndonesianPhone } from "@/lib/utils/whatsapp";
 import { fail, mapPostgresError, type ActionResult } from "@/types/action";
 import {
   createManualAppointmentSchema,
@@ -81,7 +82,7 @@ export async function createManualAppointmentAction(
     if (patientError) {
       if (patientError.code === "23505") {
         // Matches public.normalize_phone(text) without interpolating raw input into .or()
-        const normalizedDigits = phone.replace(/[^0-9]/g, "");
+        const normalizedDigits = normalizeIndonesianPhone(phone);
         const { data: existingPatient } = await supabase
           .from("patients")
           .select("id")

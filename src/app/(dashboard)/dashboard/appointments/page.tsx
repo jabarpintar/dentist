@@ -35,6 +35,7 @@ export default async function DashboardAppointmentsPage() {
       <AppointmentsManager
         appointments={appointments}
         bookingContext={bookingContext}
+        clinicName={context.clinicName}
         clinicSlug={context.clinicSlug}
         clinicTimezone={context.clinicTimezone}
         role={context.role}

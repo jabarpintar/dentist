@@ -48,11 +48,13 @@ import {
   formatTimeInTimezone,
   getTodayIsoInTimezone,
 } from "@/lib/utils/date";
+import { buildWhatsAppReminderUrl } from "@/lib/utils/whatsapp";
 import type { AppointmentStatus, ClinicRole } from "@/types/database.types";
 
 interface AppointmentsManagerProps {
   appointments: AppointmentListItem[];
   bookingContext: AppointmentBookingContext;
+  clinicName: string;
   clinicSlug: string;
   clinicTimezone: string;
   role: ClinicRole;
@@ -74,6 +76,7 @@ const MANUAL_FIELDS = new Set<keyof CreateManualAppointmentInput>([
 export function AppointmentsManager({
   appointments,
   bookingContext,
+  clinicName,
   clinicSlug,
   clinicTimezone,
   role,
@@ -670,6 +673,44 @@ export function AppointmentsManager({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
+                      {(appointment.status === "pending" ||
+                        appointment.status === "confirmed") &&
+                      buildWhatsAppReminderUrl({
+                        patientPhone: appointment.patient_phone,
+                        patientName: appointment.patient_name,
+                        clinicName,
+                        doctorName: appointment.doctor_name,
+                        serviceName: appointment.service_name,
+                        formattedDateTime: formatDateTimeInTimezone(
+                          appointment.starts_at,
+                          clinicTimezone
+                        ),
+                        clinicTimezone,
+                      }) ? (
+                        <Button asChild variant="outline" size="sm">
+                          <a
+                            href={
+                              buildWhatsAppReminderUrl({
+                                patientPhone: appointment.patient_phone,
+                                patientName: appointment.patient_name,
+                                clinicName,
+                                doctorName: appointment.doctor_name,
+                                serviceName: appointment.service_name,
+                                formattedDateTime: formatDateTimeInTimezone(
+                                  appointment.starts_at,
+                                  clinicTimezone
+                                ),
+                                clinicTimezone,
+                              }) ?? "#"
+                            }
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            WhatsApp Reminder
+                          </a>
+                        </Button>
+                      ) : null}
+
                       <select
                         aria-label={`Status for ${appointment.patient_name}`}
                         className="h-9 rounded-md border border-input bg-background px-2.5 text-xs"

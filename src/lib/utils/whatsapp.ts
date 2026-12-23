@@ -1,0 +1,52 @@
+export function normalizeIndonesianPhone(rawPhone: string): string {
+  const trimmed = rawPhone.trim();
+  const digitsOnly = trimmed.replace(/[^0-9]/g, "");
+
+  if (trimmed.startsWith("+")) {
+    return `+${digitsOnly}`;
+  }
+  if (digitsOnly.startsWith("08")) {
+    return `+62${digitsOnly.slice(1)}`;
+  }
+  if (digitsOnly.startsWith("62")) {
+    return `+${digitsOnly}`;
+  }
+  return digitsOnly;
+}
+
+export function formatPhoneForWhatsApp(rawPhone: string): string | null {
+  const normalized = normalizeIndonesianPhone(rawPhone).replace(/^\+/, "");
+  if (normalized.length < 8) {
+    return null;
+  }
+  return normalized;
+}
+
+export interface WhatsAppReminderParams {
+  patientPhone: string;
+  patientName: string;
+  clinicName: string;
+  doctorName: string;
+  serviceName: string;
+  formattedDateTime: string;
+  clinicTimezone: string;
+}
+
+export function buildWhatsAppReminderUrl(params: WhatsAppReminderParams): string | null {
+  const waPhone = formatPhoneForWhatsApp(params.patientPhone);
+  if (!waPhone) {
+    return null;
+  }
+
+  const message = [
+    `Halo ${params.patientName},`,
+    `Ini pengingat jadwal janji temu Anda di ${params.clinicName}:`,
+    `- Layanan: ${params.serviceName}`,
+    `- Dokter: ${params.doctorName}`,
+    `- Waktu: ${params.formattedDateTime} (${params.clinicTimezone})`,
+    "",
+    "Mohon konfirmasi kehadiran Anda atau balas pesan ini jika perlu penjadwalan ulang. Terima kasih!",
+  ].join("\n");
+
+  return `https://wa.me/${waPhone}?text=${encodeURIComponent(message)}`;
+}

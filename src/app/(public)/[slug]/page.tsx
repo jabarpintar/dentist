@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getPublicClinicCatalog } from "@/features/booking/queries/booking-queries";
+import { getClinicAssetPublicUrl } from "@/lib/supabase/storage";
 import { getPublicClinicBySlug } from "@/lib/tenant/resolve-slug";
 import { formatCurrencyAmount } from "@/lib/utils/date";
 
@@ -18,9 +19,18 @@ export async function generateMetadata({
   if (!clinic) {
     return { title: "Clinic Not Found" };
   }
+  const description = clinic.description ?? `Book a dental appointment at ${clinic.name}.`;
+  const logoUrl = getClinicAssetPublicUrl(clinic.logo_path);
+
   return {
     title: clinic.name,
-    description: clinic.description ?? `Book a dental appointment at ${clinic.name}.`,
+    description,
+    openGraph: {
+      title: clinic.name,
+      description,
+      type: "website",
+      ...(logoUrl ? { images: [{ url: logoUrl, alt: `${clinic.name} logo` }] } : {}),
+    },
   };
 }
 
@@ -39,8 +49,24 @@ export default async function PublicClinicHomePage({
     notFound();
   }
 
+  const logoUrl = getClinicAssetPublicUrl(clinic.logo_path);
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Dentist",
+    name: clinic.name,
+    description: clinic.description ?? undefined,
+    telephone: clinic.phone ?? undefined,
+    email: clinic.email ?? undefined,
+    address: clinic.address ?? undefined,
+    image: logoUrl ?? undefined,
+  };
+
   return (
     <div className="space-y-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       <section className="rounded-lg border border-border bg-background p-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="space-y-2">

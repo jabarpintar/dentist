@@ -42,6 +42,19 @@ export const fetchAvailableSlotsSchema = z.object({
   date: isoDateSchema,
 });
 
+export const fetchNextAvailableDatesSchema = z.object({
+  slug: slugSchema,
+  doctor_id: uuidSchema,
+  service_id: uuidSchema,
+  from_date: isoDateSchema.optional(),
+});
+
+export const cancelPublicBookingSchema = z.object({
+  slug: slugSchema,
+  appointment_id: uuidSchema,
+  booking_token: z.string().trim().min(16, "Invalid booking token."),
+});
+
 export const createPublicBookingSchema = z.object({
   slug: slugSchema,
   doctor_id: uuidSchema,
@@ -58,4 +71,6 @@ export type PublicService = z.infer<typeof publicServiceSchema>;
 export type PublicDoctorService = z.infer<typeof publicDoctorServiceSchema>;
 export type PublicClinicCatalog = z.infer<typeof publicClinicCatalogSchema>;
 export type FetchAvailableSlotsInput = z.infer<typeof fetchAvailableSlotsSchema>;
+export type FetchNextAvailableDatesInput = z.infer<typeof fetchNextAvailableDatesSchema>;
+export type CancelPublicBookingInput = z.infer<typeof cancelPublicBookingSchema>;
 export type CreatePublicBookingInput = z.infer<typeof createPublicBookingSchema>;
