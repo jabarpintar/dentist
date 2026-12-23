@@ -4,11 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BriefcaseMedical,
+  CalendarCheck2,
   CalendarClock,
   ExternalLink,
   LayoutDashboard,
   Settings,
   Stethoscope,
+  UserCog,
+  Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import type { ClinicRole } from "@/types/database.types";
@@ -28,9 +31,12 @@ interface NavItem {
 
 const NAV_ITEMS: readonly NavItem[] = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
+  { href: "/dashboard/appointments", label: "Appointments", icon: CalendarCheck2 },
+  { href: "/dashboard/patients", label: "Patients", icon: Users },
   { href: "/dashboard/doctors", label: "Doctors", icon: Stethoscope },
   { href: "/dashboard/services", label: "Services", icon: BriefcaseMedical },
   { href: "/dashboard/schedules", label: "Schedules", icon: CalendarClock },
+  { href: "/dashboard/staff", label: "Staff", icon: UserCog },
   { href: "/dashboard/settings", label: "Settings", icon: Settings, adminOnly: true },
 ];
 
