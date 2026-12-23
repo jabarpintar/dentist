@@ -1,58 +1,101 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { signOutAction } from "@/features/auth/actions/auth-actions";
-import { getActiveClinicContext, requireAuthenticatedUser } from "@/lib/auth/session";
-import { CLINIC_ROLE_LABELS } from "@/lib/constants/clinic";
+import { getDashboardOverviewCounts } from "@/features/clinics/queries/clinic-queries";
+import { getActiveClinicContext } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "Dashboard",
 };
 
 export default async function DashboardHomePage() {
-  await requireAuthenticatedUser();
   const context = await getActiveClinicContext();
-
   if (!context) {
     redirect("/onboarding");
   }
 
+  const counts = await getDashboardOverviewCounts(context.clinicId);
+
   return (
-    <main className="mx-auto flex min-h-screen max-w-4xl flex-col gap-6 px-6 py-12">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight">{context.clinicName}</h1>
-            <Badge variant="secondary">{CLINIC_ROLE_LABELS[context.role]}</Badge>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            {context.clinicTimezone} · Public slug: /{context.clinicSlug}
-          </p>
-        </div>
-        <form action={signOutAction}>
-          <Button type="submit" variant="outline" size="sm">
-            Sign out
+    <>
+      <PageHeader
+        title="Workspace Overview"
+        description={`${context.clinicName} · Timezone: ${context.clinicTimezone}`}
+        actions={
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/${context.clinicSlug}`} target="_blank" rel="noopener noreferrer">
+              Preview booking page
+            </Link>
           </Button>
-        </form>
-      </header>
+        }
+      />
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription>Active Doctors</CardDescription>
+            <CardTitle className="text-3xl">{counts.activeDoctorsCount}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="link" className="h-auto p-0">
+              <Link href="/dashboard/doctors">Manage doctors</Link>
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription>Active Services</CardDescription>
+            <CardTitle className="text-3xl">{counts.activeServicesCount}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="link" className="h-auto p-0">
+              <Link href="/dashboard/services">Manage services</Link>
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription>Weekly Schedule Blocks</CardDescription>
+            <CardTitle className="text-3xl">{counts.activeSchedulesCount}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="link" className="h-auto p-0">
+              <Link href="/dashboard/schedules">Manage schedules</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Workspace ready</CardTitle>
+          <CardTitle className="text-lg">Master Data Setup Checklist</CardTitle>
           <CardDescription>
-            Signed in as {context.user.email}. Clinic management modules (doctors, services,
-            schedules, and appointments) will be added in the next stage.
+            Configure doctors, services, and weekly availability so patients can book open time
+            slots on /{context.clinicSlug}.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <Button asChild variant="outline" size="sm">
-            <Link href={`/${context.clinicSlug}`}>Preview booking URL</Link>
+        <CardContent className="flex flex-wrap gap-2">
+          <Button asChild size="sm" variant="outline">
+            <Link href="/dashboard/doctors">1. Add Doctors</Link>
           </Button>
+          <Button asChild size="sm" variant="outline">
+            <Link href="/dashboard/services">2. Add Services</Link>
+          </Button>
+          <Button asChild size="sm" variant="outline">
+            <Link href="/dashboard/schedules">3. Set Weekly Schedules</Link>
+          </Button>
+          {context.role === "clinic_admin" ? (
+            <Button asChild size="sm" variant="outline">
+              <Link href="/dashboard/settings">4. Review Clinic Settings</Link>
+            </Button>
+          ) : null}
         </CardContent>
       </Card>
-    </main>
+    </>
   );
 }

@@ -1,0 +1,46 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { DoctorsManager } from "@/features/doctors/components/DoctorsManager";
+import {
+  listClinicDoctors,
+  listLinkableClinicMembers,
+} from "@/features/doctors/queries/doctor-queries";
+import { listClinicServices } from "@/features/services/queries/service-queries";
+import { getActiveClinicContext } from "@/lib/auth/session";
+
+export const metadata: Metadata = {
+  title: "Doctors",
+};
+
+export default async function DashboardDoctorsPage() {
+  const context = await getActiveClinicContext();
+  if (!context) {
+    redirect("/onboarding");
+  }
+
+  const [doctors, services, members] = await Promise.all([
+    listClinicDoctors(context.clinicId),
+    listClinicServices(context.clinicId),
+    listLinkableClinicMembers(context.clinicId),
+  ]);
+
+  return (
+    <>
+      <PageHeader
+        title="Doctors"
+        description="Manage dentist profiles, active booking visibility, and assigned services."
+      />
+      <DoctorsManager
+        doctors={doctors}
+        services={services.map((service) => ({
+          id: service.id,
+          name: service.name,
+          is_active: service.is_active,
+        }))}
+        members={members}
+        canManage={context.role === "clinic_admin"}
+      />
+    </>
+  );
+}
