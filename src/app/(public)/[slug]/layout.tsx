@@ -2,6 +2,7 @@ import type * as React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarCheck2, Sparkles } from "lucide-react";
+import { RehaniLogo } from "@/components/shared/RehaniLogo";
 import { getClinicAssetPublicUrl } from "@/lib/supabase/storage";
 import { getPublicClinicBySlug } from "@/lib/tenant/resolve-slug";
 
@@ -22,8 +23,8 @@ export default async function PublicClinicLayout({
   const logoUrl = getClinicAssetPublicUrl(clinic.logo_path);
 
   return (
-    <div className="min-h-screen bg-muted/20">
-      <header className="sticky top-0 z-30 border-b border-border/80 bg-background/85 backdrop-blur-md">
+    <div className="min-h-screen bg-[#FAF7F2]">
+      <header className="sticky top-0 z-30 border-b border-[#E7DFD3]/80 bg-[#FAF7F2]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-3.5">
           <Link href={`/${clinic.slug}`} className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             {logoUrl ? (
@@ -33,20 +34,24 @@ export default async function PublicClinicLayout({
                 alt={`Logo ${clinic.name}`}
                 className="h-9 w-9 shrink-0 rounded-lg border border-border object-cover sm:h-10 sm:w-10"
               />
+            ) : clinic.slug === "rehani-dental-boutique" ? (
+              <RehaniLogo variant="dark" compact />
             ) : (
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary sm:h-10 sm:w-10">
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
               </span>
             )}
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold tracking-tight text-foreground sm:text-base">
-                {clinic.name}
-              </p>
-              <p className="truncate text-[11px] text-muted-foreground sm:text-xs">
-                {clinic.address ? `${clinic.address} · ` : ""}
-                {clinic.timezone}
-              </p>
-            </div>
+            {clinic.slug === "rehani-dental-boutique" && !logoUrl ? null : (
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold tracking-tight text-foreground sm:text-base">
+                  {clinic.name}
+                </p>
+                <p className="truncate text-[11px] text-muted-foreground sm:text-xs">
+                  {clinic.address ? `${clinic.address} · ` : ""}
+                  {clinic.timezone}
+                </p>
+              </div>
+            )}
           </Link>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">

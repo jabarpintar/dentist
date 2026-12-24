@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="rehaniGold" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E2C47E" />
+      <stop offset="50%" stop-color="#C59D4E" />
+      <stop offset="100%" stop-color="#9A7431" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#1C1B19" />
+  <g transform="translate(32 32)" stroke="url(#rehaniGold)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 -4 C-3 -10 -9 -14 -7 -19 C-5 -23 0 -20 0 -16 C0 -20 5 -23 7 -19 C9 -14 3 -10 0 -4 Z" />
+    <path d="M0 -4 C-3 -10 -9 -14 -7 -19 C-5 -23 0 -20 0 -16 C0 -20 5 -23 7 -19 C9 -14 3 -10 0 -4 Z" transform="rotate(72)" />
+    <path d="M0 -4 C-3 -10 -9 -14 -7 -19 C-5 -23 0 -20 0 -16 C0 -20 5 -23 7 -19 C9 -14 3 -10 0 -4 Z" transform="rotate(144)" />
+    <path d="M0 -4 C-3 -10 -9 -14 -7 -19 C-5 -23 0 -20 0 -16 C0 -20 5 -23 7 -19 C9 -14 3 -10 0 -4 Z" transform="rotate(216)" />
+    <path d="M0 -4 C-3 -10 -9 -14 -7 -19 C-5 -23 0 -20 0 -16 C0 -20 5 -23 7 -19 C9 -14 3 -10 0 -4 Z" transform="rotate(288)" />
+    <circle cx="0" cy="0" r="2.2" fill="url(#rehaniGold)" stroke="none" />
+  </g>
+</svg>

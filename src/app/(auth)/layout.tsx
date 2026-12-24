@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { CalendarCheck2, ShieldCheck, Sparkles, Stethoscope } from "lucide-react";
+import { CalendarCheck2, ShieldCheck, Stethoscope } from "lucide-react";
+import { RehaniLogo } from "@/components/shared/RehaniLogo";
 
 const AUTH_HIGHLIGHTS = [
   {
@@ -28,14 +29,8 @@ export default function AuthLayout({
     <div className="grid min-h-screen bg-background lg:grid-cols-12">
       <div className="flex flex-col justify-between px-4 py-6 sm:px-8 lg:col-span-7 lg:px-12 lg:py-8">
         <header className="flex items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2.5 text-foreground transition-opacity hover:opacity-80"
-          >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <span className="text-base font-semibold tracking-tight">dentist</span>
+          <Link href="/" className="transition-opacity hover:opacity-85" aria-label="Beranda Rehani Dental Boutique">
+            <RehaniLogo variant="dark" compact />
           </Link>
 
           <Link
@@ -55,13 +50,13 @@ export default function AuthLayout({
             <ShieldCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             Koneksi terenkripsi &amp; isolasi data per klinik
           </span>
-          <span>© {new Date().getFullYear()} dentist</span>
+          <span>© {new Date().getFullYear()} Rehani Dental Boutique</span>
         </footer>
       </div>
 
       <aside
-        aria-label="Keunggulan platform dentist"
-        className="relative hidden overflow-hidden bg-gradient-to-br from-teal-700 via-teal-600 to-emerald-700 p-10 text-white lg:col-span-5 lg:flex lg:flex-col lg:justify-between xl:p-12"
+        aria-label="Keunggulan Rehani Dental Boutique"
+        className="relative hidden overflow-hidden bg-gradient-to-br from-[#1C1B19] via-[#26231F] to-[#1C1B19] p-10 text-[#FAF7F2] lg:col-span-5 lg:flex lg:flex-col lg:justify-between xl:p-12"
       >
         <div
           aria-hidden="true"

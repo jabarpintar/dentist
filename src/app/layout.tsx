@@ -1,26 +1,35 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const playfairDisplay = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-serif",
   display: "swap",
 });
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#178a80",
+  themeColor: "#1C1B19",
 };
 
 export const metadata: Metadata = {
   title: {
-    default: "dentist — Platform Booking & Manajemen Klinik Gigi",
-    template: "%s | dentist",
+    default: "Rehani Dental Boutique — Elegance, Care, and Sincerity",
+    template: "%s | Rehani Dental Boutique",
   },
   description:
-    "Platform SaaS modern untuk klinik gigi: booking pasien online 24/7, jadwal dokter real-time, rekam medis odontogram, kasir digital, dan CRM.",
+    "Klinik gigi butik modern di Kota Sukabumi dengan rating 4,9 dari 636 ulasan. Booking jadwal dokter gigi secara real-time, transparan, nyaman, dan bebas antre.",
+  icons: {
+    icon: "/rehani-logo.svg",
+  },
 };
 
 export default function RootLayout({
@@ -29,7 +38,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={inter.variable}>
+    <html lang="id" className={`${plusJakartaSans.variable} ${playfairDisplay.variable}`}>
       <body className="font-sans antialiased">{children}</body>
     </html>
   );
