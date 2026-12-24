@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HorizontalBreakdownChart } from "@/components/shared/DashboardCharts";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -73,6 +74,20 @@ export function ReceptionistDashboardView({ context, data }: ReceptionistDashboa
             Kunjungan yang telah tuntas
           </CardContent>
         </Card>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <HorizontalBreakdownChart
+          title="Distribusi Antrean Hari Ini per Dokter"
+          description="Memudahkan pemetaan beban kursi dokter hari ini."
+          items={data.todayByDoctor}
+          emptyText="Belum ada antrean dokter untuk hari ini."
+        />
+        <HorizontalBreakdownChart
+          title="Sumber Booking (30 Hari Terakhir)"
+          description="Perbandingan booking online mandiri vs input resepsionis."
+          items={data.sourceBreakdown}
+        />
       </div>
 
       <Card>

@@ -1,4 +1,5 @@
 import "server-only";
+import type { BreakdownItem, DailyChartPoint } from "@/components/shared/DashboardCharts";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { addDaysToIsoDate, getTodayIsoInTimezone } from "@/lib/utils/date";
 import type { AppointmentSource, AppointmentStatus } from "@/types/database.types";
@@ -27,6 +28,9 @@ export interface AdminDashboardData {
   upcomingWeekCount: number;
   cancelledOrNoShowRecentCount: number;
   upcomingAppointments: DashboardAppointmentSummary[];
+  dailyTrend: DailyChartPoint[];
+  statusBreakdown: BreakdownItem[];
+  topServices: BreakdownItem[];
 }
 
 export interface DoctorDashboardData {
@@ -35,6 +39,8 @@ export interface DoctorDashboardData {
   upcomingAppointments: DashboardAppointmentSummary[];
   weeklySchedulesCount: number;
   upcomingOverridesCount: number;
+  dailyLoad: DailyChartPoint[];
+  statusBreakdown: BreakdownItem[];
 }
 
 export interface ReceptionistDashboardData {
@@ -44,6 +50,8 @@ export interface ReceptionistDashboardData {
   completedTodayTotal: number;
   pendingAppointments: DashboardAppointmentSummary[];
   todayAppointments: DashboardAppointmentSummary[];
+  todayByDoctor: BreakdownItem[];
+  sourceBreakdown: BreakdownItem[];
 }
 
 function mapAppointmentRow(row: {
@@ -157,6 +165,48 @@ export async function getAdminDashboardData(
     }
   }
 
+  const dailyMap = new Map<string, number>();
+  const last7Dates: string[] = [];
+  for (let offset = -6; offset <= 0; offset += 1) {
+    const iso = addDaysToIsoDate(todayIso, offset);
+    last7Dates.push(iso);
+    dailyMap.set(iso, 0);
+  }
+
+  let completedCount = 0;
+  let confirmedOrCheckedInCount = 0;
+  let pendingAllCount = 0;
+  const serviceCounts = new Map<string, number>();
+
+  for (const row of allRows) {
+    const rowDate = getTodayIsoInTimezone(clinicTimezone, new Date(row.starts_at));
+    if (dailyMap.has(rowDate) && row.status !== "cancelled") {
+      dailyMap.set(rowDate, (dailyMap.get(rowDate) ?? 0) + 1);
+    }
+    if (row.status === "completed") completedCount += 1;
+    else if (row.status === "confirmed" || row.status === "checked_in") confirmedOrCheckedInCount += 1;
+    else if (row.status === "pending") pendingAllCount += 1;
+
+    serviceCounts.set(row.service_name, (serviceCounts.get(row.service_name) ?? 0) + 1);
+  }
+
+  const dailyTrend: DailyChartPoint[] = last7Dates.map((iso) => ({
+    label: iso.slice(5),
+    value: dailyMap.get(iso) ?? 0,
+  }));
+
+  const statusBreakdown: BreakdownItem[] = [
+    { label: "Selesai", value: completedCount },
+    { label: "Terkonfirmasi / Check-in", value: confirmedOrCheckedInCount },
+    { label: "Menunggu Konfirmasi", value: pendingAllCount },
+    { label: "Batal / Tidak Hadir", value: cancelledOrNoShowRecentCount },
+  ];
+
+  const topServices: BreakdownItem[] = Array.from(serviceCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([label, value]) => ({ label, value }));
+
   return {
     activeDoctorsCount: doctorsRes.count ?? 0,
     activeServicesCount: servicesRes.count ?? 0,
@@ -167,6 +217,9 @@ export async function getAdminDashboardData(
     upcomingWeekCount,
     cancelledOrNoShowRecentCount,
     upcomingAppointments,
+    dailyTrend,
+    statusBreakdown,
+    topServices,
   };
 }
 
@@ -192,10 +245,12 @@ export async function getDoctorDashboardData(
       upcomingAppointments: [],
       weeklySchedulesCount: 0,
       upcomingOverridesCount: 0,
+      dailyLoad: [],
+      statusBreakdown: [],
     };
   }
 
-  const startOfLookback = new Date(Date.now() - 24 * 3_600_000).toISOString();
+  const startOfLookback = new Date(Date.now() - 30 * 86_400_000).toISOString();
 
   const [appointmentsRes, schedulesRes, overridesRes] = await Promise.all([
     supabase
@@ -234,12 +289,40 @@ export async function getDoctorDashboardData(
     )
     .slice(0, 6);
 
+  const next7Dates: string[] = [];
+  const loadMap = new Map<string, number>();
+  for (let offset = 0; offset < 7; offset += 1) {
+    const iso = addDaysToIsoDate(todayIso, offset);
+    next7Dates.push(iso);
+    loadMap.set(iso, 0);
+  }
+
+  let docCompleted = 0;
+  let docActive = 0;
+  let docCancelled = 0;
+
+  for (const row of mapped) {
+    const rowDate = getTodayIsoInTimezone(clinicTimezone, new Date(row.starts_at));
+    if (loadMap.has(rowDate) && row.status !== "cancelled") {
+      loadMap.set(rowDate, (loadMap.get(rowDate) ?? 0) + 1);
+    }
+    if (row.status === "completed") docCompleted += 1;
+    else if (row.status === "cancelled" || row.status === "no_show") docCancelled += 1;
+    else docActive += 1;
+  }
+
   return {
     doctorProfile: doctor,
     todayAppointments,
     upcomingAppointments,
     weeklySchedulesCount: schedulesRes.count ?? 0,
     upcomingOverridesCount: overridesRes.count ?? 0,
+    dailyLoad: next7Dates.map((iso) => ({ label: iso.slice(5), value: loadMap.get(iso) ?? 0 })),
+    statusBreakdown: [
+      { label: "Selesai", value: docCompleted },
+      { label: "Terjadwal / Check-in", value: docActive },
+      { label: "Batal / Tidak Hadir", value: docCancelled },
+    ],
   };
 }
 
@@ -249,7 +332,7 @@ export async function getReceptionistDashboardData(
 ): Promise<ReceptionistDashboardData> {
   const supabase = await createSupabaseServerClient();
   const todayIso = getTodayIsoInTimezone(clinicTimezone);
-  const startOfLookback = new Date(Date.now() - 24 * 3_600_000).toISOString();
+  const startOfLookback = new Date(Date.now() - 30 * 86_400_000).toISOString();
 
   const { data } = await supabase
     .from("appointments")
@@ -271,6 +354,15 @@ export async function getReceptionistDashboardData(
     .filter((row) => row.status === "pending" && new Date(row.starts_at).getTime() >= nowMs)
     .slice(0, 10);
 
+  const byDoctorMap = new Map<string, number>();
+  for (const row of todayAppointments) {
+    if (row.status !== "cancelled") {
+      byDoctorMap.set(row.doctor_name, (byDoctorMap.get(row.doctor_name) ?? 0) + 1);
+    }
+  }
+  const publicSourceCount = mapped.filter((row) => row.source === "public_booking").length;
+  const dashboardSourceCount = mapped.filter((row) => row.source === "dashboard").length;
+
   return {
     todayTotal: todayAppointments.filter((row) => row.status !== "cancelled").length,
     pendingTotal: pendingAppointments.length,
@@ -278,5 +370,10 @@ export async function getReceptionistDashboardData(
     completedTodayTotal: todayAppointments.filter((row) => row.status === "completed").length,
     pendingAppointments,
     todayAppointments,
+    todayByDoctor: Array.from(byDoctorMap.entries()).map(([label, value]) => ({ label, value })),
+    sourceBreakdown: [
+      { label: "Booking Online (Halaman Publik)", value: publicSourceCount },
+      { label: "Input Manual / Walk-in", value: dashboardSourceCount },
+    ],
   };
 }

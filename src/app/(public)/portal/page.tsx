@@ -14,6 +14,8 @@ import {
 import { signOutAction } from "@/features/auth/actions/auth-actions";
 import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
 import { listMyPatientAppointments } from "@/features/booking/queries/patient-portal-queries";
+import { UserProfileWorkspace } from "@/features/profile/components/UserProfileWorkspace";
+import { getCurrentUserProfile } from "@/features/profile/queries/profile-queries";
 import { APPOINTMENT_STATUS_LABELS } from "@/lib/constants/clinic";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { buildGoogleCalendarUrl } from "@/lib/utils/calendar";
@@ -79,7 +81,10 @@ export default async function PatientPortalPage() {
     );
   }
 
-  const appointments = await listMyPatientAppointments();
+  const [appointments, userProfile] = await Promise.all([
+    listMyPatientAppointments(),
+    getCurrentUserProfile(),
+  ]);
   const nowMs = Date.now();
 
   const upcomingAppointments = appointments
@@ -225,6 +230,10 @@ export default async function PatientPortalPage() {
             )}
           </CardContent>
         </Card>
+
+        {userProfile ? (
+          <UserProfileWorkspace profile={userProfile} roleLabel="Pasien" />
+        ) : null}
       </main>
     </div>
   );

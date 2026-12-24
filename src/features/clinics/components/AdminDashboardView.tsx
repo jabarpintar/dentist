@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DailyBarChart, HorizontalBreakdownChart } from "@/components/shared/DashboardCharts";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -82,6 +83,25 @@ export function AdminDashboardView({ context, data }: AdminDashboardViewProps) {
             {data.activeDoctorsCount} dokter · {data.activeServicesCount} layanan aktif
           </CardContent>
         </Card>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <DailyBarChart
+          title="Tren Kunjungan (7 Hari Terakhir)"
+          description="Jumlah janji temu aktif/selesai per hari."
+          points={data.dailyTrend}
+        />
+        <HorizontalBreakdownChart
+          title="Distribusi Status (30 Hari)"
+          description="Perbandingan status seluruh kunjungan klinik."
+          items={data.statusBreakdown}
+        />
+        <HorizontalBreakdownChart
+          title="Layanan Paling Diminati (30 Hari)"
+          description="5 layanan teratas berdasarkan jumlah booking."
+          items={data.topServices}
+          emptyText="Belum ada data layanan dalam 30 hari terakhir."
+        />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">

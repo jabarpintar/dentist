@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DailyBarChart, HorizontalBreakdownChart } from "@/components/shared/DashboardCharts";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -77,6 +78,19 @@ export function DoctorDashboardView({ context, data }: DoctorDashboardViewProps)
                 </Button>
               </CardContent>
             </Card>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <DailyBarChart
+              title="Beban Kunjungan Anda (7 Hari ke Depan)"
+              description="Jumlah pasien terjadwal pada praktik Anda."
+              points={data.dailyLoad}
+            />
+            <HorizontalBreakdownChart
+              title="Ringkasan Status Kunjungan (30 Hari)"
+              description="Proporsi kunjungan selesai, terjadwal, dan batal."
+              items={data.statusBreakdown}
+            />
           </div>
 
           <Card>

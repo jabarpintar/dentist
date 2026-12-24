@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   Settings,
   Stethoscope,
+  UserCircle,
   UserCog,
   Users,
 } from "lucide-react";
@@ -40,6 +41,7 @@ const NAV_ITEMS: readonly NavItem[] = [
   { href: "/dashboard/schedules", label: "Jadwal Praktik", icon: CalendarClock },
   { href: "/dashboard/staff", label: "Tim & Peran", icon: UserCog },
   { href: "/dashboard/settings", label: "Pengaturan Klinik", icon: Settings, adminOnly: true },
+  { href: "/dashboard/profile", label: "Profil Saya", icon: UserCircle },
 ];
 
 export function DashboardNav({ role, clinicSlug }: DashboardNavProps) {
