@@ -70,7 +70,11 @@ export default async function PatientEmrPage({
           </Button>
         }
       />
-      <PatientEmrWorkspace detail={detail} todayIso={todayIso} />
+      <PatientEmrWorkspace
+        detail={detail}
+        clinicName={context.clinicName}
+        todayIso={todayIso}
+      />
     </>
   );
 }

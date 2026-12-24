@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FileText, Paperclip } from "lucide-react";
+import { FileText, Paperclip, Printer } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -31,7 +31,8 @@ import {
   upsertMedicalProfileAction,
 } from "@/features/emr/actions/emr-actions";
 import { OdontogramPicker } from "@/features/emr/components/OdontogramPicker";
-import type { PatientEmrDetail } from "@/features/emr/queries/emr-queries";
+import { VisualOdontogramBoard } from "@/features/emr/components/VisualOdontogramBoard";
+import type { MedicalRecordListItem, PatientEmrDetail } from "@/features/emr/queries/emr-queries";
 import {
   BLOOD_TYPES,
   BLOOD_TYPE_LABELS,
@@ -41,10 +42,11 @@ import {
 
 interface PatientEmrWorkspaceProps {
   detail: PatientEmrDetail;
+  clinicName: string;
   todayIso: string;
 }
 
-export function PatientEmrWorkspace({ detail, todayIso }: PatientEmrWorkspaceProps) {
+export function PatientEmrWorkspace({ detail, clinicName, todayIso }: PatientEmrWorkspaceProps) {
   const router = useRouter();
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
@@ -58,6 +60,8 @@ export function PatientEmrWorkspace({ detail, todayIso }: PatientEmrWorkspacePro
   const [objective, setObjective] = React.useState("");
   const [assessment, setAssessment] = React.useState("");
   const [plan, setPlan] = React.useState("");
+  const [prescription, setPrescription] = React.useState("");
+  const [printableRecord, setPrintableRecord] = React.useState<MedicalRecordListItem | null>(null);
 
   const profileForm = useForm<UpsertMedicalProfileInput>({
     resolver: zodResolver(upsertMedicalProfileSchema),
@@ -100,6 +104,7 @@ export function PatientEmrWorkspace({ detail, todayIso }: PatientEmrWorkspacePro
     formData.set("objective", objective);
     formData.set("assessment", assessment);
     formData.set("plan", plan);
+    formData.set("prescription", prescription);
     for (const tooth of selectedTeeth) {
       formData.append("tooth_numbers", tooth);
     }
@@ -119,6 +124,7 @@ export function PatientEmrWorkspace({ detail, todayIso }: PatientEmrWorkspacePro
       setObjective("");
       setAssessment("");
       setPlan("");
+      setPrescription("");
       setSelectedTeeth([]);
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
@@ -137,12 +143,68 @@ export function PatientEmrWorkspace({ detail, todayIso }: PatientEmrWorkspacePro
       ) : null}
 
       {statusMessage ? (
-        <Alert>
+        <Alert className="print:hidden">
           <AlertDescription>{statusMessage}</AlertDescription>
         </Alert>
       ) : null}
 
-      <Card>
+      {printableRecord ? (
+        <Card className="border-primary">
+          <CardHeader className="flex flex-row items-start justify-between gap-4">
+            <div>
+              <CardTitle>{clinicName} — Resep &amp; Ringkasan Kontrol</CardTitle>
+              <CardDescription>
+                Tanggal Kunjungan: {printableRecord.visit_date}
+                {printableRecord.doctor_name ? ` · ${printableRecord.doctor_name}` : ""}
+              </CardDescription>
+            </div>
+            <div className="flex gap-2 print:hidden">
+              <Button type="button" size="sm" onClick={() => window.print()}>
+                <Printer className="h-4 w-4" />
+                <span>Cetak / PDF</span>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setPrintableRecord(null)}
+              >
+                Tutup
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm">
+            <p>
+              Pasien: <strong>{detail.patient.full_name}</strong> ({detail.patient.phone})
+            </p>
+            <div>
+              <p className="text-xs font-semibold text-muted-foreground">Diagnosis</p>
+              <p>{printableRecord.assessment}</p>
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-muted-foreground">
+                Tindakan &amp; Anjuran Kontrol
+              </p>
+              <p>{printableRecord.plan}</p>
+            </div>
+            {printableRecord.prescription ? (
+              <div className="rounded-md border border-border bg-muted/20 p-3">
+                <p className="text-xs font-semibold text-muted-foreground">Resep Obat (R/)</p>
+                <p className="mt-1 whitespace-pre-line font-mono text-xs">
+                  {printableRecord.prescription}
+                </p>
+              </div>
+            ) : null}
+          </CardContent>
+        </Card>
+      ) : null}
+
+      <VisualOdontogramBoard
+        patientId={detail.patient.id}
+        initialMap={detail.profile?.odontogram_map ?? {}}
+      />
+
+      <Card className="print:hidden">
         <CardHeader>
           <CardTitle>Profil Medis Pasien</CardTitle>
           <CardDescription>
@@ -365,6 +427,19 @@ export function PatientEmrWorkspace({ detail, todayIso }: PatientEmrWorkspacePro
             </div>
 
             <div className="space-y-2">
+              <label htmlFor="emr-prescription" className="text-sm font-medium">
+                Resep Obat / Anjuran Minum Obat (opsional — dapat dicetak)
+              </label>
+              <Textarea
+                id="emr-prescription"
+                rows={3}
+                placeholder="Contoh:&#10;R/ Asam Mefenamat 500mg No. X — 3x1 tab sesudah makan bila nyeri&#10;R/ Obat Kumur Antiseptik 1 btl — 2x sehari"
+                value={prescription}
+                onChange={(event) => setPrescription(event.target.value)}
+              />
+            </div>
+
+            <div className="space-y-2">
               <label htmlFor="emr-attachment" className="text-sm font-medium">
                 Lampiran Rontgen / Foto Intraoral (opsional, privat maks. 5 MB)
               </label>
@@ -414,18 +489,32 @@ export function PatientEmrWorkspace({ detail, todayIso }: PatientEmrWorkspacePro
                         </Badge>
                       ) : null}
                     </div>
-                    {record.attachment_signed_url ? (
-                      <Button asChild variant="outline" size="sm">
-                        <a
-                          href={record.attachment_signed_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <Paperclip className="h-3.5 w-3.5" />
-                          <span>Lihat Lampiran Privat</span>
-                        </a>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setPrintableRecord(record);
+                          setTimeout(() => window.print(), 150);
+                        }}
+                      >
+                        <Printer className="h-3.5 w-3.5" />
+                        <span>Cetak Resep / Kontrol</span>
                       </Button>
-                    ) : null}
+                      {record.attachment_signed_url ? (
+                        <Button asChild variant="outline" size="sm">
+                          <a
+                            href={record.attachment_signed_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <Paperclip className="h-3.5 w-3.5" />
+                            <span>Lihat Lampiran Privat</span>
+                          </a>
+                        </Button>
+                      ) : null}
+                    </div>
                   </div>
 
                   <dl className="grid gap-2 rounded-md bg-muted/20 p-3 text-xs sm:grid-cols-2">
@@ -447,6 +536,14 @@ export function PatientEmrWorkspace({ detail, todayIso }: PatientEmrWorkspacePro
                       <dt className="font-semibold text-muted-foreground">P (Tindakan &amp; Plan)</dt>
                       <dd className="mt-0.5 text-foreground">{record.plan}</dd>
                     </div>
+                    {record.prescription ? (
+                      <div className="sm:col-span-2">
+                        <dt className="font-semibold text-muted-foreground">Resep Obat (R/)</dt>
+                        <dd className="mt-0.5 whitespace-pre-line font-mono text-foreground">
+                          {record.prescription}
+                        </dd>
+                      </div>
+                    ) : null}
                   </dl>
                 </div>
               ))}

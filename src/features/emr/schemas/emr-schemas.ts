@@ -3,6 +3,28 @@ import { isoDateSchema, uuidSchema } from "@/lib/validation/primitives";
 
 export const BLOOD_TYPES = ["unknown", "A", "B", "AB", "O"] as const;
 
+export const TOOTH_CONDITIONS = [
+  "healthy",
+  "caries",
+  "filling",
+  "root_canal",
+  "crown",
+  "missing",
+] as const;
+
+export type ToothCondition = (typeof TOOTH_CONDITIONS)[number];
+
+export const TOOTH_CONDITION_LABELS: Record<ToothCondition, string> = {
+  healthy: "Sehat",
+  caries: "Karies / Berlubang",
+  filling: "Tambalan",
+  root_canal: "Saluran Akar",
+  crown: "Crown / Mahkota",
+  missing: "Hilang / Dicabut",
+};
+
+export const odontogramMapSchema = z.record(z.string(), z.enum(TOOTH_CONDITIONS));
+
 export const BLOOD_TYPE_LABELS: Record<(typeof BLOOD_TYPES)[number], string> = {
   unknown: "Belum diketahui",
   A: "A",
@@ -34,6 +56,11 @@ export const upsertMedicalProfileSchema = z.object({
   notes: z.string().trim().max(1000).optional().or(z.literal("")),
 });
 
+export const saveOdontogramMapSchema = z.object({
+  patient_id: uuidSchema,
+  odontogram_map: odontogramMapSchema,
+});
+
 export const createMedicalRecordSchema = z.object({
   patient_id: uuidSchema,
   doctor_id: uuidSchema.optional().or(z.literal("")),
@@ -45,7 +72,9 @@ export const createMedicalRecordSchema = z.object({
   objective: z.string().trim().max(2000).optional().or(z.literal("")),
   assessment: z.string().trim().min(2, "Diagnosis wajib diisi.").max(2000),
   plan: z.string().trim().min(2, "Tindakan atau rencana perawatan wajib diisi.").max(2000),
+  prescription: z.string().trim().max(2000).optional().or(z.literal("")),
 });
 
 export type UpsertMedicalProfileInput = z.infer<typeof upsertMedicalProfileSchema>;
+export type SaveOdontogramMapInput = z.infer<typeof saveOdontogramMapSchema>;
 export type CreateMedicalRecordInput = z.infer<typeof createMedicalRecordSchema>;

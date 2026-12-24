@@ -7,7 +7,9 @@ import { fail, mapPostgresError, type ActionResult } from "@/types/action";
 import { MEDICAL_ATTACHMENTS_BUCKET } from "@/features/emr/queries/emr-queries";
 import {
   createMedicalRecordSchema,
+  saveOdontogramMapSchema,
   upsertMedicalProfileSchema,
+  type SaveOdontogramMapInput,
   type UpsertMedicalProfileInput,
 } from "@/features/emr/schemas/emr-schemas";
 
@@ -70,6 +72,56 @@ export async function upsertMedicalProfileAction(
   return { ok: true, data: undefined };
 }
 
+export async function saveOdontogramMapAction(
+  input: SaveOdontogramMapInput
+): Promise<ActionResult> {
+  const parsed = saveOdontogramMapSchema.safeParse(input);
+  if (!parsed.success) {
+    return fail("VALIDATION_ERROR", "Data peta odontogram tidak valid.");
+  }
+
+  const guard = await requireActionClinicContext(
+    ["clinic_admin", "doctor"],
+    "Hanya Dokter atau Admin Klinik yang dapat memperbarui peta odontogram."
+  );
+  if (!guard.ok) {
+    return guard;
+  }
+  const { context } = guard;
+
+  const cleanedMap: Record<string, string> = {};
+  for (const [tooth, condition] of Object.entries(parsed.data.odontogram_map)) {
+    if (condition !== "healthy") {
+      cleanedMap[tooth] = condition;
+    }
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.from("patient_medical_profiles").upsert(
+    {
+      clinic_id: context.clinicId,
+      patient_id: parsed.data.patient_id,
+      odontogram_map: cleanedMap,
+      updated_by_user_id: context.user.id,
+    },
+    { onConflict: "clinic_id,patient_id" }
+  );
+
+  if (error) {
+    return mapPostgresError(error);
+  }
+
+  await supabase.from("medical_record_audit_logs").insert({
+    clinic_id: context.clinicId,
+    patient_id: parsed.data.patient_id,
+    actor_user_id: context.user.id,
+    action: "profile_updated",
+  });
+
+  revalidatePath(`/dashboard/patients/${parsed.data.patient_id}`);
+  return { ok: true, data: undefined };
+}
+
 export async function createMedicalRecordAction(
   formData: FormData
 ): Promise<ActionResult<{ id: string }>> {
@@ -92,6 +144,7 @@ export async function createMedicalRecordAction(
     objective: String(formData.get("objective") ?? ""),
     assessment: String(formData.get("assessment") ?? ""),
     plan: String(formData.get("plan") ?? ""),
+    prescription: String(formData.get("prescription") ?? ""),
   });
 
   if (!parsed.success) {
@@ -142,6 +195,7 @@ export async function createMedicalRecordAction(
       objective: parsed.data.objective || null,
       assessment: parsed.data.assessment,
       plan: parsed.data.plan,
+      prescription: parsed.data.prescription || null,
       attachment_path: attachmentPath,
     })
     .select("id")

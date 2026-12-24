@@ -485,6 +485,7 @@ export interface Database {
           medical_conditions: string | null;
           current_medications: string | null;
           notes: string | null;
+          odontogram_map: Json;
           updated_by_user_id: string | null;
           created_at: string;
           updated_at: string;
@@ -498,6 +499,7 @@ export interface Database {
           medical_conditions?: string | null;
           current_medications?: string | null;
           notes?: string | null;
+          odontogram_map?: Json;
           updated_by_user_id?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -511,6 +513,7 @@ export interface Database {
           medical_conditions?: string | null;
           current_medications?: string | null;
           notes?: string | null;
+          odontogram_map?: Json;
           updated_by_user_id?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -539,6 +542,7 @@ export interface Database {
           objective: string | null;
           assessment: string;
           plan: string;
+          prescription: string | null;
           attachment_path: string | null;
           created_at: string;
           updated_at: string;
@@ -556,6 +560,7 @@ export interface Database {
           objective?: string | null;
           assessment: string;
           plan: string;
+          prescription?: string | null;
           attachment_path?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -573,6 +578,7 @@ export interface Database {
           objective?: string | null;
           assessment?: string;
           plan?: string;
+          prescription?: string | null;
           attachment_path?: string | null;
           created_at?: string;
           updated_at?: string;

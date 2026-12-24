@@ -1,5 +1,6 @@
 import "server-only";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { odontogramMapSchema, type ToothCondition } from "@/features/emr/schemas/emr-schemas";
 
 export const MEDICAL_ATTACHMENTS_BUCKET = "medical-attachments";
 
@@ -16,6 +17,7 @@ export interface PatientMedicalProfileRecord {
   medical_conditions: string | null;
   current_medications: string | null;
   notes: string | null;
+  odontogram_map: Record<string, ToothCondition>;
   updated_at: string;
 }
 
@@ -28,6 +30,7 @@ export interface MedicalRecordListItem {
   objective: string | null;
   assessment: string;
   plan: string;
+  prescription: string | null;
   attachment_signed_url: string | null;
   created_at: string;
 }
@@ -54,14 +57,16 @@ export async function getPatientEmrDetail(
       .maybeSingle(),
     supabase
       .from("patient_medical_profiles")
-      .select("blood_type, allergies, medical_conditions, current_medications, notes, updated_at")
+      .select(
+        "blood_type, allergies, medical_conditions, current_medications, notes, odontogram_map, updated_at"
+      )
       .eq("clinic_id", clinicId)
       .eq("patient_id", patientId)
       .maybeSingle(),
     supabase
       .from("medical_records")
       .select(
-        "id, visit_date, tooth_numbers, subjective, objective, assessment, plan, attachment_path, created_at, doctors(full_name)"
+        "id, visit_date, tooth_numbers, subjective, objective, assessment, plan, prescription, attachment_path, created_at, doctors(full_name)"
       )
       .eq("clinic_id", clinicId)
       .eq("patient_id", patientId)
@@ -101,15 +106,23 @@ export async function getPatientEmrDetail(
         objective: row.objective,
         assessment: row.assessment,
         plan: row.plan,
+        prescription: row.prescription ?? null,
         attachment_signed_url: signedUrl,
         created_at: row.created_at,
       };
     })
   );
 
+  const parsedOdontogram = odontogramMapSchema.safeParse(profileRes.data?.odontogram_map ?? {});
+
   return {
     patient: patientRes.data,
-    profile: profileRes.data ?? null,
+    profile: profileRes.data
+      ? {
+          ...profileRes.data,
+          odontogram_map: parsedOdontogram.success ? parsedOdontogram.data : {},
+        }
+      : null,
     records,
     doctors: doctorsRes.data ?? [],
   };
