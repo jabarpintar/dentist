@@ -7,6 +7,7 @@ import type { AppointmentSource, AppointmentStatus } from "@/types/database.type
 export interface DashboardAppointmentSummary {
   id: string;
   doctor_id: string;
+  patient_id: string;
   doctor_name: string;
   service_name: string;
   duration_minutes: number;
@@ -86,6 +87,7 @@ export interface ReceptionistDashboardData {
 function mapAppointmentRow(row: {
   id: string;
   doctor_id: string;
+  patient_id: string;
   starts_at: string;
   ends_at: string;
   status: AppointmentStatus;
@@ -104,6 +106,7 @@ function mapAppointmentRow(row: {
   return {
     id: row.id,
     doctor_id: row.doctor_id,
+    patient_id: row.patient_id,
     doctor_name: doctor?.full_name ?? "Dokter",
     service_name: service?.name ?? "Layanan",
     duration_minutes: service?.duration_minutes ?? 30,
@@ -148,7 +151,7 @@ export async function getAdminDashboardData(
     supabase
       .from("appointments")
       .select(
-        "id, doctor_id, starts_at, ends_at, status, source, doctors!inner(full_name), services!inner(name, duration_minutes), patients!inner(full_name, phone)"
+        "id, doctor_id, patient_id, starts_at, ends_at, status, source, doctors!inner(full_name), services!inner(name, duration_minutes), patients!inner(full_name, phone)"
       )
       .eq("clinic_id", clinicId)
       .gte("starts_at", thirtyDaysAgoIso)
@@ -285,7 +288,7 @@ export async function getDoctorDashboardData(
     supabase
       .from("appointments")
       .select(
-        "id, doctor_id, starts_at, ends_at, status, source, doctors!inner(full_name), services!inner(name, duration_minutes), patients!inner(full_name, phone)"
+        "id, doctor_id, patient_id, starts_at, ends_at, status, source, doctors!inner(full_name), services!inner(name, duration_minutes), patients!inner(full_name, phone)"
       )
       .eq("clinic_id", clinicId)
       .eq("doctor_id", doctor.id)
@@ -394,7 +397,7 @@ export async function getReceptionistDashboardData(
     supabase
       .from("appointments")
       .select(
-        "id, doctor_id, starts_at, ends_at, status, source, doctors!inner(full_name), services!inner(name, duration_minutes), patients!inner(full_name, phone)"
+        "id, doctor_id, patient_id, starts_at, ends_at, status, source, doctors!inner(full_name), services!inner(name, duration_minutes), patients!inner(full_name, phone)"
       )
       .eq("clinic_id", clinicId)
       .gte("starts_at", startOfLookback)
