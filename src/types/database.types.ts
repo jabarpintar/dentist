@@ -431,6 +431,8 @@ export interface Database {
           phone: string;
           normalized_phone: string;
           email: string | null;
+          crm_tags: string[];
+          crm_notes: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -442,6 +444,8 @@ export interface Database {
           phone: string;
           normalized_phone?: string;
           email?: string | null;
+          crm_tags?: string[];
+          crm_notes?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -453,6 +457,8 @@ export interface Database {
           phone?: string;
           normalized_phone?: string;
           email?: string | null;
+          crm_tags?: string[];
+          crm_notes?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -614,6 +620,56 @@ export interface Database {
           created_at?: string;
         };
         Relationships: [];
+      };
+      crm_followups: {
+        Row: {
+          id: string;
+          clinic_id: string;
+          patient_id: string;
+          reason: string;
+          due_date: string;
+          status: string;
+          notes: string | null;
+          created_by_user_id: string | null;
+          contacted_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          clinic_id: string;
+          patient_id: string;
+          reason: string;
+          due_date: string;
+          status?: string;
+          notes?: string | null;
+          created_by_user_id?: string | null;
+          contacted_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          clinic_id?: string;
+          patient_id?: string;
+          reason?: string;
+          due_date?: string;
+          status?: string;
+          notes?: string | null;
+          created_by_user_id?: string | null;
+          contacted_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "crm_followups_patient_fk";
+            columns: ["clinic_id", "patient_id"];
+            isOneToOne: false;
+            referencedRelation: "patients";
+            referencedColumns: ["clinic_id", "id"];
+          },
+        ];
       };
       appointments: {
         Row: {

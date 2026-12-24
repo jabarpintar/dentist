@@ -50,3 +50,31 @@ export function buildWhatsAppReminderUrl(params: WhatsAppReminderParams): string
 
   return `https://wa.me/${waPhone}?text=${encodeURIComponent(message)}`;
 }
+
+export interface WhatsAppRecallParams {
+  patientPhone: string;
+  patientName: string;
+  clinicName: string;
+  reason: string;
+  bookingUrl: string;
+}
+
+export function buildWhatsAppRecallUrl(params: WhatsAppRecallParams): string | null {
+  const waPhone = formatPhoneForWhatsApp(params.patientPhone);
+  if (!waPhone) {
+    return null;
+  }
+
+  const message = [
+    `Halo ${params.patientName},`,
+    `Salam hangat dari ${params.clinicName}.`,
+    `Kami ingin mengingatkan jadwal ${params.reason} Anda agar kesehatan gigi tetap terjaga.`,
+    "",
+    `Anda bisa memilih jadwal yang paling nyaman langsung lewat tautan berikut:`,
+    params.bookingUrl,
+    "",
+    "Jika ada pertanyaan, silakan balas pesan ini. Terima kasih!",
+  ].join("\n");
+
+  return `https://wa.me/${waPhone}?text=${encodeURIComponent(message)}`;
+}
