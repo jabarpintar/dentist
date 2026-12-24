@@ -105,6 +105,7 @@ export async function updateClinicSettingsAction(
       email: parsed.data.email || null,
       address: parsed.data.address || null,
       description: parsed.data.description || null,
+      google_review_url: parsed.data.google_review_url || null,
       slot_interval_minutes: parsed.data.slot_interval_minutes,
       buffer_minutes: parsed.data.buffer_minutes,
       min_booking_notice_minutes: parsed.data.min_booking_notice_minutes,

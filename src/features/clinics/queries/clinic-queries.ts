@@ -13,6 +13,7 @@ export type ClinicSettingsRecord = Pick<
   | "address"
   | "description"
   | "logo_path"
+  | "google_review_url"
   | "slot_interval_minutes"
   | "buffer_minutes"
   | "min_booking_notice_minutes"
@@ -32,7 +33,7 @@ export async function getClinicSettings(clinicId: string): Promise<ClinicSetting
   const { data, error } = await supabase
     .from("clinics")
     .select(
-      "id, name, slug, timezone, phone, email, address, description, logo_path, slot_interval_minutes, buffer_minutes, min_booking_notice_minutes, max_booking_advance_days, doctor_can_manage_own_overrides, is_active"
+      "id, name, slug, timezone, phone, email, address, description, logo_path, google_review_url, slot_interval_minutes, buffer_minutes, min_booking_notice_minutes, max_booking_advance_days, doctor_can_manage_own_overrides, is_active"
     )
     .eq("id", clinicId)
     .maybeSingle();

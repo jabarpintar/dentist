@@ -36,6 +36,13 @@ export const createClinicSchema = z.object({
 
 export const updateClinicSettingsSchema = createClinicSchema.extend({
   description: z.string().trim().max(1000).optional().or(z.literal("")),
+  google_review_url: z
+    .string()
+    .trim()
+    .url("Masukkan URL Google Review yang valid (diawali https://).")
+    .max(500)
+    .optional()
+    .or(z.literal("")),
   slot_interval_minutes: z.coerce
     .number()
     .int()

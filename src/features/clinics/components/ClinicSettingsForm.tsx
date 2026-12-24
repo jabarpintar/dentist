@@ -44,6 +44,7 @@ const SETTINGS_FIELDS = new Set<keyof UpdateClinicSettingsInput>([
   "email",
   "address",
   "description",
+  "google_review_url",
   "slot_interval_minutes",
   "buffer_minutes",
   "min_booking_notice_minutes",
@@ -77,6 +78,7 @@ export function ClinicSettingsForm({ clinic }: ClinicSettingsFormProps) {
       email: clinic.email ?? "",
       address: clinic.address ?? "",
       description: clinic.description ?? "",
+      google_review_url: clinic.google_review_url ?? "",
       slot_interval_minutes: clinic.slot_interval_minutes,
       buffer_minutes: clinic.buffer_minutes,
       min_booking_notice_minutes: clinic.min_booking_notice_minutes,
@@ -253,6 +255,27 @@ export function ClinicSettingsForm({ clinic }: ClinicSettingsFormProps) {
                   <FormControl>
                     <Input placeholder="Street address, city" {...field} />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="google_review_url"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Tautan Google Review (opsional)</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="url"
+                      placeholder="https://g.page/r/.../review"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    Otomatis disertakan saat mengirim kuitansi digital ke WhatsApp pasien.
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}

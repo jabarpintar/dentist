@@ -32,6 +32,7 @@ export interface Database {
           address: string | null;
           description: string | null;
           logo_path: string | null;
+          google_review_url: string | null;
           slot_interval_minutes: number;
           buffer_minutes: number;
           min_booking_notice_minutes: number;
@@ -51,6 +52,7 @@ export interface Database {
           address?: string | null;
           description?: string | null;
           logo_path?: string | null;
+          google_review_url?: string | null;
           slot_interval_minutes?: number;
           buffer_minutes?: number;
           min_booking_notice_minutes?: number;
@@ -70,6 +72,7 @@ export interface Database {
           address?: string | null;
           description?: string | null;
           logo_path?: string | null;
+          google_review_url?: string | null;
           slot_interval_minutes?: number;
           buffer_minutes?: number;
           min_booking_notice_minutes?: number;
@@ -671,6 +674,74 @@ export interface Database {
           },
         ];
       };
+      invoices: {
+        Row: {
+          id: string;
+          clinic_id: string;
+          patient_id: string;
+          appointment_id: string | null;
+          invoice_number: string;
+          items: Json;
+          subtotal_amount: number;
+          discount_amount: number;
+          total_amount: number;
+          currency: string;
+          status: string;
+          payment_method: string | null;
+          paid_at: string | null;
+          notes: string | null;
+          created_by_user_id: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          clinic_id: string;
+          patient_id: string;
+          appointment_id?: string | null;
+          invoice_number: string;
+          items?: Json;
+          subtotal_amount: number;
+          discount_amount?: number;
+          total_amount: number;
+          currency?: string;
+          status?: string;
+          payment_method?: string | null;
+          paid_at?: string | null;
+          notes?: string | null;
+          created_by_user_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          clinic_id?: string;
+          patient_id?: string;
+          appointment_id?: string | null;
+          invoice_number?: string;
+          items?: Json;
+          subtotal_amount?: number;
+          discount_amount?: number;
+          total_amount?: number;
+          currency?: string;
+          status?: string;
+          payment_method?: string | null;
+          paid_at?: string | null;
+          notes?: string | null;
+          created_by_user_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "invoices_patient_fk";
+            columns: ["clinic_id", "patient_id"];
+            isOneToOne: false;
+            referencedRelation: "patients";
+            referencedColumns: ["clinic_id", "id"];
+          },
+        ];
+      };
       appointments: {
         Row: {
           id: string;
@@ -775,6 +846,7 @@ export interface Database {
           address: string | null;
           description: string | null;
           logo_path: string | null;
+          google_review_url: string | null;
           slot_interval_minutes: number;
           buffer_minutes: number;
           min_booking_notice_minutes: number;

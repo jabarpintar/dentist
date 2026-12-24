@@ -70,11 +70,49 @@ export function buildWhatsAppRecallUrl(params: WhatsAppRecallParams): string | n
     `Salam hangat dari ${params.clinicName}.`,
     `Kami ingin mengingatkan jadwal ${params.reason} Anda agar kesehatan gigi tetap terjaga.`,
     "",
-    `Anda bisa memilih jadwal yang paling nyaman langsung lewat tautan berikut:`,
+    "Anda bisa memilih jadwal yang paling nyaman langsung lewat tautan berikut:",
     params.bookingUrl,
     "",
     "Jika ada pertanyaan, silakan balas pesan ini. Terima kasih!",
   ].join("\n");
 
   return `https://wa.me/${waPhone}?text=${encodeURIComponent(message)}`;
+}
+
+export interface WhatsAppReceiptParams {
+  patientPhone: string;
+  patientName: string;
+  clinicName: string;
+  invoiceNumber: string;
+  formattedTotal: string;
+  statusLabel: string;
+  itemsSummary: string[];
+  googleReviewUrl?: string | null;
+}
+
+export function buildWhatsAppReceiptAndReviewUrl(params: WhatsAppReceiptParams): string | null {
+  const waPhone = formatPhoneForWhatsApp(params.patientPhone);
+  if (!waPhone) {
+    return null;
+  }
+
+  const lines = [
+    `Halo ${params.patientName},`,
+    `Terima kasih telah berkunjung ke ${params.clinicName}. Berikut ringkasan kuitansi Anda:`,
+    `- No. Kuitansi: ${params.invoiceNumber}`,
+    `- Status: ${params.statusLabel}`,
+    ...params.itemsSummary.map((line) => `- ${line}`),
+    `- Total: ${params.formattedTotal}`,
+  ];
+
+  if (params.googleReviewUrl) {
+    lines.push(
+      "",
+      "Bila berkenan, bantu kami berkembang dengan memberikan ulasan singkat di Google Maps:",
+      params.googleReviewUrl
+    );
+  }
+
+  lines.push("", "Semoga sehat selalu!");
+  return `https://wa.me/${waPhone}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
