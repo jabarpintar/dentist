@@ -28,6 +28,10 @@ export interface AdminDashboardData {
   pendingCount: number;
   upcomingWeekCount: number;
   cancelledOrNoShowRecentCount: number;
+  paidRevenue30d: number;
+  paidInvoices30dCount: number;
+  unpaidRevenueTotal: number;
+  unpaidInvoicesCount: number;
   upcomingAppointments: DashboardAppointmentSummary[];
   dailyTrend: DailyChartPoint[];
   statusBreakdown: BreakdownItem[];
@@ -128,36 +132,44 @@ export async function getAdminDashboardData(
   const weekAheadIso = addDaysToIsoDate(todayIso, 7);
   const thirtyDaysAgoIso = new Date(Date.now() - 30 * 86_400_000).toISOString();
 
-  const [doctorsRes, servicesRes, schedulesRes, patientsRes, appointmentsRes] = await Promise.all([
-    supabase
-      .from("doctors")
-      .select("id", { count: "exact", head: true })
-      .eq("clinic_id", clinicId)
-      .eq("is_active", true),
-    supabase
-      .from("services")
-      .select("id", { count: "exact", head: true })
-      .eq("clinic_id", clinicId)
-      .eq("is_active", true),
-    supabase
-      .from("doctor_schedules")
-      .select("id", { count: "exact", head: true })
-      .eq("clinic_id", clinicId)
-      .eq("is_active", true),
-    supabase
-      .from("patients")
-      .select("id", { count: "exact", head: true })
-      .eq("clinic_id", clinicId),
-    supabase
-      .from("appointments")
-      .select(
-        "id, doctor_id, patient_id, starts_at, ends_at, status, source, doctors!inner(full_name), services!inner(name, duration_minutes), patients!inner(full_name, phone)"
-      )
-      .eq("clinic_id", clinicId)
-      .gte("starts_at", thirtyDaysAgoIso)
-      .order("starts_at", { ascending: true })
-      .limit(300),
-  ]);
+  const [doctorsRes, servicesRes, schedulesRes, patientsRes, appointmentsRes, invoicesRes] =
+    await Promise.all([
+      supabase
+        .from("doctors")
+        .select("id", { count: "exact", head: true })
+        .eq("clinic_id", clinicId)
+        .eq("is_active", true),
+      supabase
+        .from("services")
+        .select("id", { count: "exact", head: true })
+        .eq("clinic_id", clinicId)
+        .eq("is_active", true),
+      supabase
+        .from("doctor_schedules")
+        .select("id", { count: "exact", head: true })
+        .eq("clinic_id", clinicId)
+        .eq("is_active", true),
+      supabase
+        .from("patients")
+        .select("id", { count: "exact", head: true })
+        .eq("clinic_id", clinicId),
+      supabase
+        .from("appointments")
+        .select(
+          "id, doctor_id, patient_id, starts_at, ends_at, status, source, doctors!inner(full_name), services!inner(name, duration_minutes), patients!inner(full_name, phone)"
+        )
+        .eq("clinic_id", clinicId)
+        .gte("starts_at", thirtyDaysAgoIso)
+        .order("starts_at", { ascending: true })
+        .limit(300),
+      supabase
+        .from("invoices")
+        .select("status, total_amount, paid_at, created_at")
+        .eq("clinic_id", clinicId)
+        .in("status", ["paid", "unpaid"])
+        .gte("created_at", thirtyDaysAgoIso)
+        .limit(500),
+    ]);
 
   const allRows = (appointmentsRes.data ?? []).map(mapAppointmentRow);
   const nowMs = Date.now();
@@ -239,6 +251,22 @@ export async function getAdminDashboardData(
     .slice(0, 5)
     .map(([label, value]) => ({ label, value }));
 
+  let paidRevenue30d = 0;
+  let paidInvoices30dCount = 0;
+  let unpaidRevenueTotal = 0;
+  let unpaidInvoicesCount = 0;
+
+  for (const inv of invoicesRes.data ?? []) {
+    const amount = Number(inv.total_amount ?? 0);
+    if (inv.status === "paid") {
+      paidRevenue30d += amount;
+      paidInvoices30dCount += 1;
+    } else if (inv.status === "unpaid") {
+      unpaidRevenueTotal += amount;
+      unpaidInvoicesCount += 1;
+    }
+  }
+
   return {
     activeDoctorsCount: doctorsRes.count ?? 0,
     activeServicesCount: servicesRes.count ?? 0,
@@ -248,6 +276,10 @@ export async function getAdminDashboardData(
     pendingCount,
     upcomingWeekCount,
     cancelledOrNoShowRecentCount,
+    paidRevenue30d,
+    paidInvoices30dCount,
+    unpaidRevenueTotal,
+    unpaidInvoicesCount,
     upcomingAppointments,
     dailyTrend,
     statusBreakdown,
