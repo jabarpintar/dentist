@@ -15,6 +15,7 @@ import {
 import { RehaniLogo } from "@/components/shared/RehaniLogo";
 import { HeroInlineBookingBar } from "@/features/booking/components/HeroInlineBookingBar";
 import { getPublicClinicCatalog } from "@/features/booking/queries/booking-queries";
+import { getRehaniDoctorPortrait } from "@/lib/constants/rehani-doctors";
 import { formatCurrencyAmount } from "@/lib/utils/date";
 
 const CLINIC_SLUG = "rehani-dental-boutique";
@@ -393,80 +394,116 @@ export default async function MarketingHomePage() {
             </h2>
           </div>
 
-          {founderDoctor ? (
-            <div className="mb-6 grid items-center gap-6 rounded-3xl border border-[#E7DFD3] bg-white p-6 shadow-xs sm:p-8 lg:grid-cols-12">
-              <div className="flex items-center gap-5 lg:col-span-5">
-                <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-[#1C1B19] font-serif text-2xl font-medium text-[#DFC180] ring-4 ring-[#FAF7F2]">
-                  {getDoctorInitials(founderDoctor.full_name)}
-                </span>
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9B7532]">
-                    Founder &amp; Lead Dentist
-                  </p>
-                  <h3 className="mt-0.5 font-serif text-2xl font-medium text-[#1C1B19] sm:text-3xl">
-                    {founderDoctor.full_name}
-                  </h3>
-                </div>
-              </div>
-
-              <div className="space-y-3 lg:col-span-5">
-                {founderDoctor.specialty ? (
-                  <p className="text-xs font-medium text-[#726B62]">{founderDoctor.specialty}</p>
-                ) : null}
-                {founderDoctor.bio ? (
-                  <p className="text-sm leading-relaxed text-[#5A554E]">{founderDoctor.bio}</p>
-                ) : null}
-              </div>
-
-              <div className="lg:col-span-2 lg:text-right">
-                <Link
-                  href={`${BOOKING_HREF}?doctor=${founderDoctor.id}`}
-                  className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-[#1C1B19] px-5 text-xs font-medium text-[#FAF7F2] transition-colors hover:bg-[#2F2D29] lg:w-auto"
-                >
-                  <span>Cek Jadwal</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#DFC180]" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-          ) : null}
-
-          {teamDoctors.length > 0 ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {teamDoctors.map((doc) => (
-                <div
-                  key={doc.id}
-                  className="flex flex-col justify-between rounded-3xl border border-[#E7DFD3] bg-white p-5 transition-all duration-200 hover:border-[#C59D4E]/60 hover:shadow-sm"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FAF7F2] font-serif text-base font-medium text-[#9B7532] ring-1 ring-[#E7DFD3]">
-                        {getDoctorInitials(doc.full_name)}
-                      </span>
-                      <div className="min-w-0">
-                        <h3 className="truncate font-serif text-lg font-medium text-[#1C1B19]">
-                          {doc.full_name}
-                        </h3>
-                        {doc.specialty ? (
-                          <p className="truncate text-[11px] text-[#726B62]">{doc.specialty}</p>
-                        ) : null}
-                      </div>
+          {founderDoctor ? (() => {
+            const founderPortrait = getRehaniDoctorPortrait(founderDoctor.full_name);
+            return (
+              <div className="mb-8 grid overflow-hidden rounded-3xl border border-[#E7DFD3] bg-white shadow-xs lg:grid-cols-12">
+                <div className="relative bg-[#EDE6DA] lg:col-span-5">
+                  {founderPortrait ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={founderPortrait.src}
+                      alt={`Potret ${founderDoctor.full_name} — Founder Rehani Dental Boutique`}
+                      className={`aspect-[4/5] w-full object-cover lg:h-full lg:max-h-[420px] ${founderPortrait.objectPosition}`}
+                    />
+                  ) : (
+                    <div className="flex aspect-[4/5] w-full items-center justify-center bg-[#1C1B19] font-serif text-4xl text-[#DFC180]">
+                      {getDoctorInitials(founderDoctor.full_name)}
                     </div>
-                    {doc.bio ? (
-                      <p className="text-xs leading-relaxed text-[#5A554E]">{doc.bio}</p>
+                  )}
+                </div>
+
+                <div className="flex flex-col justify-between gap-6 p-6 sm:p-10 lg:col-span-7">
+                  <div className="space-y-4">
+                    <span className="inline-flex items-center rounded-full border border-[#DFC180]/70 bg-[#FAF7F2] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9B7532]">
+                      Founder &amp; Lead Dentist
+                    </span>
+                    <div>
+                      <h3 className="font-serif text-3xl font-medium text-[#1C1B19] sm:text-4xl">
+                        {founderDoctor.full_name}
+                      </h3>
+                      {founderDoctor.specialty ? (
+                        <p className="mt-1 text-sm font-medium text-[#726B62]">
+                          {founderDoctor.specialty}
+                        </p>
+                      ) : null}
+                    </div>
+                    {founderDoctor.bio ? (
+                      <p className="max-w-xl text-sm leading-relaxed text-[#5A554E] sm:text-base">
+                        {founderDoctor.bio}
+                      </p>
                     ) : null}
+                    <blockquote className="border-l-2 border-[#C59D4E] pl-4 font-serif text-base italic text-[#3D3A35]">
+                      “Elegance, Care, and Sincerity — setiap pasien berhak mendapatkan penjelasan
+                      yang tenang dan perawatan gigi tanpa rasa takut.”
+                    </blockquote>
                   </div>
 
-                  <div className="mt-5 border-t border-[#EFE8DC] pt-3">
+                  <div>
                     <Link
-                      href={`${BOOKING_HREF}?doctor=${doc.id}`}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#1C1B19] hover:text-[#9B7532]"
+                      href={`${BOOKING_HREF}?doctor=${founderDoctor.id}`}
+                      className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#1C1B19] px-6 text-sm font-medium text-[#FAF7F2] transition-colors hover:bg-[#2F2D29]"
                     >
-                      <span>Pilih jadwal dokter</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Lihat Jadwal {founderDoctor.full_name}</span>
+                      <ArrowRight className="h-4 w-4 text-[#DFC180]" aria-hidden="true" />
                     </Link>
                   </div>
                 </div>
-              ))}
+              </div>
+            );
+          })() : null}
+
+          {teamDoctors.length > 0 ? (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {teamDoctors.map((doc) => {
+                const portrait = getRehaniDoctorPortrait(doc.full_name);
+                return (
+                  <article
+                    key={doc.id}
+                    className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-[#E7DFD3] bg-white transition-all duration-200 hover:border-[#C59D4E]/60 hover:shadow-md"
+                  >
+                    <div>
+                      <div className="overflow-hidden bg-[#EDE6DA]">
+                        {portrait ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={portrait.src}
+                            alt={`Potret ${doc.full_name} — Rehani Dental Boutique`}
+                            className={`aspect-[4/5] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${portrait.objectPosition}`}
+                          />
+                        ) : (
+                          <div className="flex aspect-[4/5] w-full items-center justify-center bg-[#FAF7F2] font-serif text-2xl text-[#9B7532]">
+                            {getDoctorInitials(doc.full_name)}
+                          </div>
+                        )}
+                      </div>
+                      <div className="space-y-1.5 p-5 pb-3">
+                        <h3 className="font-serif text-xl font-medium leading-snug text-[#1C1B19]">
+                          {doc.full_name}
+                        </h3>
+                        {doc.specialty ? (
+                          <p className="text-xs font-medium text-[#9B7532]">{doc.specialty}</p>
+                        ) : null}
+                        {doc.bio ? (
+                          <p className="line-clamp-3 pt-1 text-xs leading-relaxed text-[#5A554E]">
+                            {doc.bio}
+                          </p>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    <div className="px-5 pb-5 pt-2">
+                      <Link
+                        href={`${BOOKING_HREF}?doctor=${doc.id}`}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#1C1B19] transition-colors group-hover:text-[#9B7532]"
+                      >
+                        <span>Pilih jadwal dokter</span>
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           ) : null}
 

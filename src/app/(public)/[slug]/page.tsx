@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getPublicClinicCatalog } from "@/features/booking/queries/booking-queries";
+import { getRehaniDoctorPortrait } from "@/lib/constants/rehani-doctors";
 import { getClinicAssetPublicUrl } from "@/lib/supabase/storage";
 import { getPublicClinicBySlug } from "@/lib/tenant/resolve-slug";
 import { formatCurrencyAmount } from "@/lib/utils/date";
@@ -227,38 +228,53 @@ export default async function PublicClinicHomePage({
           <p className="text-sm text-muted-foreground">Belum ada dokter yang tersedia saat ini.</p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
-            {catalog.doctors.map((doctor) => (
-              <Card
-                key={doctor.id}
-                className="flex flex-col justify-between transition-all duration-150 hover:border-primary/40 hover:shadow-sm"
-              >
-                <CardHeader className="pb-3">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
-                      {getDoctorInitials(doctor.full_name)}
-                    </span>
-                    <div className="min-w-0">
-                      <CardTitle className="truncate text-base">{doctor.full_name}</CardTitle>
-                      {doctor.specialty ? (
-                        <CardDescription className="truncate">{doctor.specialty}</CardDescription>
-                      ) : null}
+            {catalog.doctors.map((doctor) => {
+              const portrait =
+                clinic.slug === "rehani-dental-boutique"
+                  ? getRehaniDoctorPortrait(doctor.full_name)
+                  : null;
+              return (
+                <Card
+                  key={doctor.id}
+                  className="flex flex-col justify-between transition-all duration-150 hover:border-primary/40 hover:shadow-sm"
+                >
+                  <CardHeader className="pb-3">
+                    <div className="flex items-center gap-3">
+                      {portrait ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={portrait.src}
+                          alt={doctor.full_name}
+                          className={`h-14 w-14 shrink-0 rounded-full border border-border object-cover ${portrait.objectPosition}`}
+                        />
+                      ) : (
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+                          {getDoctorInitials(doctor.full_name)}
+                        </span>
+                      )}
+                      <div className="min-w-0">
+                        <CardTitle className="truncate text-base">{doctor.full_name}</CardTitle>
+                        {doctor.specialty ? (
+                          <CardDescription className="truncate">{doctor.specialty}</CardDescription>
+                        ) : null}
+                      </div>
                     </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="flex flex-1 flex-col justify-between gap-4">
-                  {doctor.bio ? (
-                    <p className="text-sm leading-relaxed text-muted-foreground">{doctor.bio}</p>
-                  ) : (
-                    <div />
-                  )}
-                  <Button asChild size="sm" variant="outline" className="h-10 w-full sm:w-auto">
-                    <Link href={`/${clinic.slug}/book?doctor=${doctor.id}`}>
-                      <span>Jadwalkan dengan {doctor.full_name}</span>
-                    </Link>
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
+                  </CardHeader>
+                  <CardContent className="flex flex-1 flex-col justify-between gap-4">
+                    {doctor.bio ? (
+                      <p className="text-sm leading-relaxed text-muted-foreground">{doctor.bio}</p>
+                    ) : (
+                      <div />
+                    )}
+                    <Button asChild size="sm" variant="outline" className="h-10 w-full sm:w-auto">
+                      <Link href={`/${clinic.slug}/book?doctor=${doctor.id}`}>
+                        <span>Jadwalkan dengan {doctor.full_name}</span>
+                      </Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         )}
       </section>
