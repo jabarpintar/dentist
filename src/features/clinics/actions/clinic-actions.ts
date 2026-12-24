@@ -1,7 +1,9 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { getActiveClinicContext } from "@/lib/auth/session";
+import { z } from "zod";
+import { ACTIVE_CLINIC_COOKIE, getActiveClinicContext } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   CLINIC_ASSETS_BUCKET,
@@ -62,7 +64,16 @@ export async function createClinicAction(
     return fail("INTERNAL_ERROR", "Unable to create clinic workspace. Please try again.");
   }
 
-  revalidatePath("/dashboard");
+  const cookieStore = await cookies();
+  cookieStore.set(ACTIVE_CLINIC_COOKIE, created.clinic_id, {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 60 * 60 * 24 * 90,
+  });
+
+  revalidatePath("/dashboard", "layout");
 
   return {
     ok: true,
@@ -71,6 +82,57 @@ export async function createClinicAction(
       slug: created.slug,
     },
   };
+}
+
+const switchClinicSchema = z.string().uuid("ID cabang klinik tidak valid.");
+
+export async function switchActiveClinicAction(
+  clinicId: string
+): Promise<ActionResult<{ clinicId: string }>> {
+  const parsed = switchClinicSchema.safeParse(clinicId);
+  if (!parsed.success) {
+    return fail("VALIDATION_ERROR", "Cabang klinik yang dipilih tidak valid.");
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user) {
+    return fail("UNAUTHORIZED", "Silakan masuk terlebih dahulu.");
+  }
+
+  const { data: membership, error: membershipError } = await supabase
+    .from("clinic_members")
+    .select("clinic_id, clinics!inner(is_active)")
+    .eq("user_id", user.id)
+    .eq("clinic_id", parsed.data)
+    .eq("is_active", true)
+    .maybeSingle();
+
+  const clinic = membership
+    ? Array.isArray(membership.clinics)
+      ? membership.clinics[0]
+      : membership.clinics
+    : null;
+
+  if (membershipError || !membership || !clinic?.is_active) {
+    return fail("FORBIDDEN", "Anda tidak memiliki akses aktif ke cabang klinik tersebut.");
+  }
+
+  const cookieStore = await cookies();
+  cookieStore.set(ACTIVE_CLINIC_COOKIE, parsed.data, {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 60 * 60 * 24 * 90,
+  });
+
+  revalidatePath("/dashboard", "layout");
+  return { ok: true, data: { clinicId: parsed.data } };
 }
 
 export async function updateClinicSettingsAction(

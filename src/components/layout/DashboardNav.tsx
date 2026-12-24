@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BarChart3,
   BriefcaseMedical,
   CalendarCheck2,
   CalendarClock,
@@ -37,6 +38,7 @@ const NAV_ITEMS: readonly NavItem[] = [
   { href: "/dashboard/appointments", label: "Janji Temu", icon: CalendarCheck2 },
   { href: "/dashboard/patients", label: "Pasien", icon: Users },
   { href: "/dashboard/billing", label: "Kasir & Kuitansi", icon: ReceiptText },
+  { href: "/dashboard/reports", label: "Laporan", icon: BarChart3, adminOnly: true },
   { href: "/dashboard/crm", label: "CRM & Recall", icon: HeartHandshake },
   { href: "/dashboard/doctors", label: "Dokter", icon: Stethoscope },
   { href: "/dashboard/services", label: "Layanan", icon: BriefcaseMedical },
