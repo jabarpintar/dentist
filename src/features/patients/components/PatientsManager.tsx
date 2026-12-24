@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -39,6 +40,7 @@ interface PatientsManagerProps {
   patients: PatientListItem[];
   clinicTimezone: string;
   canManage: boolean;
+  canViewEmr: boolean;
 }
 
 const PATIENT_FIELDS = new Set<keyof PatientFormInput>(["full_name", "phone", "email"]);
@@ -53,6 +55,7 @@ export function PatientsManager({
   patients,
   clinicTimezone,
   canManage,
+  canViewEmr,
 }: PatientsManagerProps) {
   const router = useRouter();
   const [search, setSearch] = React.useState("");
@@ -253,17 +256,24 @@ export function PatientsManager({
                     </p>
                   </div>
 
-                  {canManage ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => startEdit(patient)}
-                      disabled={isPending}
-                    >
-                      Edit
-                    </Button>
-                  ) : null}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {canViewEmr ? (
+                      <Button asChild variant="outline" size="sm">
+                        <Link href={`/dashboard/patients/${patient.id}`}>Rekam Medis</Link>
+                      </Button>
+                    ) : null}
+                    {canManage ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => startEdit(patient)}
+                        disabled={isPending}
+                      >
+                        Edit
+                      </Button>
+                    ) : null}
+                  </div>
                 </div>
               ))}
             </div>

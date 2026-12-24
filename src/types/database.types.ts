@@ -466,6 +466,155 @@ export interface Database {
           },
         ];
       };
+      patient_medical_profiles: {
+        Row: {
+          id: string;
+          clinic_id: string;
+          patient_id: string;
+          blood_type: string | null;
+          allergies: string | null;
+          medical_conditions: string | null;
+          current_medications: string | null;
+          notes: string | null;
+          updated_by_user_id: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          clinic_id: string;
+          patient_id: string;
+          blood_type?: string | null;
+          allergies?: string | null;
+          medical_conditions?: string | null;
+          current_medications?: string | null;
+          notes?: string | null;
+          updated_by_user_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          clinic_id?: string;
+          patient_id?: string;
+          blood_type?: string | null;
+          allergies?: string | null;
+          medical_conditions?: string | null;
+          current_medications?: string | null;
+          notes?: string | null;
+          updated_by_user_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "patient_medical_profiles_patient_fk";
+            columns: ["clinic_id", "patient_id"];
+            isOneToOne: true;
+            referencedRelation: "patients";
+            referencedColumns: ["clinic_id", "id"];
+          },
+        ];
+      };
+      medical_records: {
+        Row: {
+          id: string;
+          clinic_id: string;
+          patient_id: string;
+          appointment_id: string | null;
+          doctor_id: string | null;
+          author_user_id: string | null;
+          visit_date: string;
+          tooth_numbers: string[];
+          subjective: string;
+          objective: string | null;
+          assessment: string;
+          plan: string;
+          attachment_path: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          clinic_id: string;
+          patient_id: string;
+          appointment_id?: string | null;
+          doctor_id?: string | null;
+          author_user_id?: string | null;
+          visit_date?: string;
+          tooth_numbers?: string[];
+          subjective: string;
+          objective?: string | null;
+          assessment: string;
+          plan: string;
+          attachment_path?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          clinic_id?: string;
+          patient_id?: string;
+          appointment_id?: string | null;
+          doctor_id?: string | null;
+          author_user_id?: string | null;
+          visit_date?: string;
+          tooth_numbers?: string[];
+          subjective?: string;
+          objective?: string | null;
+          assessment?: string;
+          plan?: string;
+          attachment_path?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "medical_records_patient_fk";
+            columns: ["clinic_id", "patient_id"];
+            isOneToOne: false;
+            referencedRelation: "patients";
+            referencedColumns: ["clinic_id", "id"];
+          },
+          {
+            foreignKeyName: "medical_records_doctor_fk";
+            columns: ["clinic_id", "doctor_id"];
+            isOneToOne: false;
+            referencedRelation: "doctors";
+            referencedColumns: ["clinic_id", "id"];
+          },
+        ];
+      };
+      medical_record_audit_logs: {
+        Row: {
+          id: string;
+          clinic_id: string;
+          patient_id: string;
+          medical_record_id: string | null;
+          actor_user_id: string;
+          action: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          clinic_id: string;
+          patient_id: string;
+          medical_record_id?: string | null;
+          actor_user_id: string;
+          action: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          clinic_id?: string;
+          patient_id?: string;
+          medical_record_id?: string | null;
+          actor_user_id?: string;
+          action?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       appointments: {
         Row: {
           id: string;

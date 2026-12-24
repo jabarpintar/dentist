@@ -17,6 +17,7 @@ export default async function DashboardPatientsPage() {
 
   const patients = await listClinicPatients(context.clinicId);
   const canManage = context.role === "clinic_admin" || context.role === "receptionist";
+  const canViewEmr = context.role === "clinic_admin" || context.role === "doctor";
 
   return (
     <>
@@ -28,6 +29,7 @@ export default async function DashboardPatientsPage() {
         patients={patients}
         clinicTimezone={context.clinicTimezone}
         canManage={canManage}
+        canViewEmr={canViewEmr}
       />
     </>
   );
