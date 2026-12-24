@@ -59,7 +59,7 @@ export default async function PublicClinicLayout({
               href="/portal"
               className="rounded-md px-2 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:text-sm"
             >
-              Portal Pasien
+              Jadwal Saya
             </Link>
             <Link
               href={`/${clinic.slug}/book`}

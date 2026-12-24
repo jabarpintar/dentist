@@ -31,7 +31,7 @@ const TRUST_METRICS = [
   { value: "4,9 / 5", label: "Dari 636 Ulasan Google Maps" },
   { value: "5 Dokter", label: "Tim Dokter Gigi Berpengalaman" },
   { value: "7 Hari", label: "Buka Senin hingga Minggu" },
-  { value: "Tanpa DP", label: "Bayar Setelah Pemeriksaan" },
+  { value: "Bayar di Klinik", label: "Tanpa Biaya di Muka" },
 ] as const;
 
 const GALLERY_HIGHLIGHTS = [
@@ -91,9 +91,9 @@ const TESTIMONIALS = [
 
 const FAQ_ITEMS = [
   {
-    question: "Apakah harus membayar DP di awal saat booking online?",
+    question: "Apakah perlu membayar biaya di muka saat booking online?",
     answer:
-      "Tidak. Rehani Dental Boutique tidak pernah memungut biaya atau DP di awal sebelum pemeriksaan. Pembayaran dilakukan di klinik setelah pemeriksaan dan tindakan selesai sesuai layanan yang diberikan.",
+      "Tidak perlu. Rehani Dental Boutique tidak pernah memungut biaya di muka sebelum pemeriksaan. Pembayaran dilakukan di klinik setelah pemeriksaan dan tindakan selesai sesuai layanan yang diberikan.",
   },
   {
     question: "Apakah perawatan scaling atau cabut gigi di sini terasa sakit?",
@@ -165,7 +165,7 @@ export default async function MarketingHomePage() {
               href="/portal"
               className="hidden rounded-full px-3 py-2 text-xs font-medium text-[#5A554E] transition-colors hover:bg-[#EFE7DA] hover:text-[#1C1B19] sm:inline-flex"
             >
-              Portal Pasien
+              Jadwal Saya
             </Link>
             <Link
               href="/login"
@@ -229,7 +229,7 @@ export default async function MarketingHomePage() {
                   4,9 / 5 (636 ulasan)
                 </span>
                 <span>·</span>
-                <span>Tanpa DP — bayar setelah pemeriksaan</span>
+                <span>Tanpa biaya di muka — bayar setelah pemeriksaan</span>
                 <span>·</span>
                 <a
                   href="tel:081111813052"
@@ -529,8 +529,8 @@ export default async function MarketingHomePage() {
               <ShieldCheck className="h-4 w-4 shrink-0 text-[#9B7532]" aria-hidden="true" />
               <span>
                 <strong className="text-[#1C1B19]">Jaminan Keamanan Pasien:</strong> Rehani Dental
-                Boutique tidak memungut biaya di awal (DP). Pembayaran dilakukan setelah pemeriksaan
-                &amp; tindakan selesai.
+                Boutique tidak memungut biaya di muka sebelum pemeriksaan. Pembayaran dilakukan di
+                klinik setelah pemeriksaan &amp; tindakan selesai.
               </span>
             </div>
             <span className="font-medium text-[#1C1B19] tabular-nums">
@@ -661,7 +661,7 @@ export default async function MarketingHomePage() {
                 Katalog Layanan
               </Link>
               <Link href="/portal" className="hover:text-white hover:underline">
-                Portal Pasien
+                Jadwal Saya
               </Link>
               <Link href="/login" className="hover:text-white hover:underline">
                 Masuk Staf Klinik

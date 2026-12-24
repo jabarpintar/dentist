@@ -37,7 +37,7 @@ export default function AuthLayout({
             href="/portal"
             className="text-xs font-medium text-muted-foreground transition-colors hover:text-primary sm:text-sm"
           >
-            Portal Pasien →
+            Jadwal Saya →
           </Link>
         </header>
 

@@ -182,7 +182,7 @@ export function LoginForm({ nextPath, initialError }: LoginFormProps) {
 
       <GoogleSignInButton
         nextPath="/portal"
-        label="Masuk Portal Pasien dengan Google"
+        label="Masuk ke Jadwal Saya dengan Google"
         variant="outline"
         className="h-11 w-full"
       />

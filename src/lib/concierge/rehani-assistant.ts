@@ -70,7 +70,7 @@ export function generateRehaniAssistantReply(
         : "• Konsultasi Menyeluruh: Rp 150.000\n• Scaling & Polishing: Rp 350.000\n• Teeth Whitening: Rp 1.800.000";
 
     return {
-      text: `Berikut estimasi biaya transparan di ${context.clinicName}:\n${listText}\n\nCatatan: Kami tidak memungut DP di awal — pembayaran dilakukan setelah pemeriksaan & tindakan selesai (tunai, QRIS, kartu debit/kredit).`,
+      text: `Berikut estimasi biaya transparan di ${context.clinicName}:\n${listText}\n\nCatatan: Kami tidak memungut biaya di muka — pembayaran dilakukan di klinik setelah pemeriksaan & tindakan selesai (tunai, QRIS, kartu debit/kredit).`,
       suggestedAction: {
         label: "Pilih Layanan & Lihat Jam",
         href: bookingUrl,
@@ -132,7 +132,7 @@ export function generateRehaniAssistantReply(
   if (/(booking|daftar|janji|reservasi|slot|antre|jadwal)/.test(msg)) {
     return {
       text:
-        "Booking di Rehani Dental Boutique cukup 30 detik:\n1. Pilih layanan & dokter pilihan\n2. Pilih tanggal & jam real-time yang tersedia\n3. Konfirmasi instan tanpa DP & tanpa antre manual.",
+        "Booking di Rehani Dental Boutique cukup 30 detik:\n1. Pilih layanan & dokter pilihan\n2. Pilih tanggal & jam real-time yang tersedia\n3. Konfirmasi instan tanpa biaya di muka & tanpa antre manual.",
       suggestedAction: {
         label: "Mulai Booking Real-Time",
         href: bookingUrl,

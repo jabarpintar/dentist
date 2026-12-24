@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarPlus, LogOut } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarCheck2,
+  CalendarPlus,
+  Clock,
+  LogOut,
+  RefreshCw,
+  ShieldCheck,
+} from "lucide-react";
+import { RehaniLogo } from "@/components/shared/RehaniLogo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { signOutAction } from "@/features/auth/actions/auth-actions";
 import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
 import { listMyPatientAppointments } from "@/features/booking/queries/patient-portal-queries";
@@ -22,9 +23,28 @@ import { buildGoogleCalendarUrl } from "@/lib/utils/calendar";
 import { formatDateTimeInTimezone, formatTimeInTimezone } from "@/lib/utils/date";
 
 export const metadata: Metadata = {
-  title: "Portal Pasien",
-  description: "Kelola jadwal janji temu dan riwayat kunjungan dokter gigi Anda.",
+  title: "Jadwal & Riwayat Saya",
+  description:
+    "Lihat jadwal kunjungan dokter gigi mendatang, ubah jadwal mandiri, atau pesan ulang kunjungan Anda dengan cepat.",
 };
+
+const PATIENT_BENEFITS = [
+  {
+    icon: CalendarCheck2,
+    title: "Cek Jadwal Terdekat",
+    description: "Pantau hari, jam, dokter, dan status konfirmasi kunjungan Anda dalam satu tempat.",
+  },
+  {
+    icon: RefreshCw,
+    title: "Ubah Jadwal Mandiri",
+    description: "Perlu geser jam kunjungan? Atur ulang langsung dari ponsel tanpa menunggu balasan chat.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Booking Ulang Lebih Cepat",
+    description: "Data profil Anda tersimpan aman sehingga pemesanan kontrol berikutnya jauh lebih praktis.",
+  },
+] as const;
 
 export default async function PatientPortalPage() {
   const supabase = await createSupabaseServerClient();
@@ -34,48 +54,114 @@ export default async function PatientPortalPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-muted/20">
-        <header className="border-b border-border bg-background">
-          <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4 sm:px-6">
-            <Link href="/" className="text-base font-semibold tracking-tight">
-              dentist
+      <div className="min-h-screen bg-[#FAF7F2] text-[#1C1B19]">
+        <header className="sticky top-0 z-30 border-b border-[#E7DFD3]/80 bg-[#FAF7F2]/90 backdrop-blur-md">
+          <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+            <Link href="/" aria-label="Beranda Rehani Dental Boutique">
+              <RehaniLogo variant="dark" compact />
             </Link>
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/login">Masuk Staf Klinik</Link>
-            </Button>
+            <div className="flex items-center gap-2 sm:gap-3">
+              <Link
+                href="/rehani-dental-boutique/book"
+                className="hidden rounded-full px-3.5 py-2 text-xs font-medium text-[#5A554E] transition-colors hover:bg-[#EFE7DA] hover:text-[#1C1B19] sm:inline-flex"
+              >
+                Buat Janji Tanpa Login
+              </Link>
+              <Link
+                href="/login"
+                className="rounded-full border border-[#D7CCBC] bg-white px-3.5 py-2 text-xs font-medium text-[#1C1B19] transition-colors hover:border-[#1C1B19]"
+              >
+                Masuk Staf
+              </Link>
+            </div>
           </div>
         </header>
 
-        <main className="mx-auto flex max-w-md flex-col justify-center px-4 py-16 sm:px-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Portal Pasien</CardTitle>
-              <CardDescription>
-                Masuk dengan akun Gmail Anda untuk melihat jadwal janji temu mendatang, mengubah
-                jadwal, atau memesan ulang kunjungan dengan cepat.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
+        <main className="mx-auto grid max-w-5xl items-center gap-8 px-4 py-10 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-12">
+          <div className="order-1 rounded-3xl border border-[#E7DFD3] bg-white p-6 shadow-sm sm:p-8 lg:order-2 lg:col-span-6">
+            <div className="space-y-2">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9B7532]">
+                Akses Cepat Pasien
+              </p>
+              <h1 className="font-serif text-2xl font-medium tracking-tight text-[#1C1B19] sm:text-3xl">
+                Masuk ke Jadwal Saya
+              </h1>
+              <p className="text-sm leading-relaxed text-[#5A554E]">
+                Gunakan akun Google (Gmail) Anda untuk melihat jadwal kunjungan mendatang,
+                mengubah jadwal, atau memesan kontrol berikutnya dalam hitungan detik.
+              </p>
+            </div>
+
+            <div className="mt-6 space-y-4">
               <GoogleSignInButton
                 nextPath="/portal"
                 variant="default"
-                className="w-full"
-                label="Masuk dengan Google (Gmail)"
+                className="h-12 w-full rounded-full bg-[#1C1B19] text-sm font-medium text-[#FAF7F2] hover:bg-[#2F2D29]"
+                label="Lanjutkan dengan Akun Google"
               />
-              <p className="text-center text-xs text-muted-foreground">
-                Tidak wajib login untuk booking pertama kali—Anda tetap bisa langsung membuka link
-                halaman klinik pilihan Anda.
+
+              <div className="relative py-1">
+                <div className="absolute inset-0 flex items-center" aria-hidden="true">
+                  <span className="w-full border-t border-[#ECE4D8]" />
+                </div>
+                <div className="relative flex justify-center text-[11px]">
+                  <span className="bg-white px-3 text-[#8B8378]">Baru pertama kali berkunjung?</span>
+                </div>
+              </div>
+
+              <Link
+                href="/rehani-dental-boutique/book"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[#D4C7B4] bg-[#FAF7F2] px-5 text-sm font-medium text-[#1C1B19] transition-colors hover:border-[#1C1B19] hover:bg-white"
+              >
+                <span>Langsung Pilih Jam Kunjungan</span>
+                <ArrowRight className="h-4 w-4 text-[#9B7532]" aria-hidden="true" />
+              </Link>
+
+              <p className="text-center text-xs leading-relaxed text-[#726B62]">
+                Booking pertama tidak wajib login &amp; tanpa biaya di muka. Anda tetap bisa memilih
+                jam secara langsung.
               </p>
-            </CardContent>
-            <CardFooter className="justify-center border-t border-border pt-4 text-xs text-muted-foreground">
-              <span>
-                Anda staf atau dokter klinik?{" "}
-                <Link href="/login" className="font-medium text-primary hover:underline">
-                  Masuk di sini
-                </Link>
-              </span>
-            </CardFooter>
-          </Card>
+            </div>
+
+            <div className="mt-6 border-t border-[#EFE8DC] pt-4 text-center text-xs text-[#726B62]">
+              Anda dokter atau staf klinik?{" "}
+              <Link href="/login" className="font-semibold text-[#1C1B19] hover:text-[#9B7532] hover:underline">
+                Masuk Workspace Klinik
+              </Link>
+            </div>
+          </div>
+
+          <div className="order-2 space-y-6 lg:order-1 lg:col-span-6">
+            <div className="space-y-3">
+              <h2 className="font-serif text-3xl font-medium leading-tight tracking-tight text-[#1C1B19] sm:text-4xl">
+                Semua jadwal &amp; riwayat perawatan gigi Anda, rapi dalam satu layar.
+              </h2>
+              <p className="text-sm leading-relaxed text-[#5A554E] sm:text-base">
+                Dirancang ramah untuk ponsel agar Anda tidak perlu mencari-cari ulang pesan chat
+                saat ingin mengecek jam kunjungan atau jadwal kontrol.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              {PATIENT_BENEFITS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className="flex items-start gap-3.5 rounded-2xl border border-[#E7DFD3] bg-white/80 p-4"
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FAF7F2] text-[#9B7532] ring-1 ring-[#E7DFD3]">
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div className="space-y-0.5">
+                      <p className="text-sm font-semibold text-[#1C1B19]">{item.title}</p>
+                      <p className="text-xs leading-relaxed text-[#5A554E]">{item.description}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </main>
       </div>
     );
@@ -100,136 +186,205 @@ export default async function PatientPortalPage() {
   );
 
   return (
-    <div className="min-h-screen bg-muted/20">
-      <header className="border-b border-border bg-background">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <div>
-            <Link href="/" className="text-base font-semibold tracking-tight">
-              Portal Pasien
+    <div className="min-h-screen bg-[#FAF7F2] text-[#1C1B19]">
+      <header className="sticky top-0 z-30 border-b border-[#E7DFD3]/80 bg-[#FAF7F2]/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+          <div className="flex items-center gap-3">
+            <Link href="/" aria-label="Beranda Rehani Dental Boutique">
+              <RehaniLogo variant="dark" compact />
             </Link>
-            <p className="text-xs text-muted-foreground">{user.email}</p>
+            <span className="hidden h-5 w-px bg-[#DFD5C5] sm:inline-block" aria-hidden="true" />
+            <div className="hidden sm:block">
+              <p className="text-xs font-semibold text-[#1C1B19]">Jadwal &amp; Riwayat Saya</p>
+              <p className="text-[11px] text-[#726B62]">{user.email}</p>
+            </div>
           </div>
-          <form action={signOutAction}>
-            <Button type="submit" variant="outline" size="sm">
-              <LogOut className="h-4 w-4" />
-              <span>Keluar</span>
-            </Button>
-          </form>
+
+          <div className="flex items-center gap-2">
+            <Link
+              href="/rehani-dental-boutique/book"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1C1B19] px-4 text-xs font-medium text-[#FAF7F2] transition-colors hover:bg-[#2F2D29]"
+            >
+              <span>Buat Janji</span>
+              <ArrowRight className="h-3.5 w-3.5 text-[#DFC180]" aria-hidden="true" />
+            </Link>
+            <form action={signOutAction}>
+              <Button
+                type="submit"
+                variant="outline"
+                size="sm"
+                className="h-9 rounded-full border-[#D7CCBC] bg-white px-3.5 text-xs"
+              >
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Keluar</span>
+              </Button>
+            </form>
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">
+      <main className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+        <div className="space-y-1">
+          <h1 className="font-serif text-2xl font-medium tracking-tight text-[#1C1B19] sm:text-3xl">
+            Jadwal &amp; Riwayat Saya
+          </h1>
+          <p className="text-xs text-[#6B655D] sm:text-sm">
+            Masuk sebagai <strong className="text-[#1C1B19]">{user.email}</strong>
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
+          <div className="rounded-2xl border border-[#E7DFD3] bg-white p-4 sm:p-5">
+            <p className="text-xs text-[#726B62]">Jadwal Mendatang</p>
+            <p className="mt-1 font-serif text-2xl font-medium text-[#1C1B19] tabular-nums sm:text-3xl">
+              {upcomingAppointments.length}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#E7DFD3] bg-white p-4 sm:p-5">
+            <p className="text-xs text-[#726B62]">Riwayat Kunjungan</p>
+            <p className="mt-1 font-serif text-2xl font-medium text-[#1C1B19] tabular-nums sm:text-3xl">
+              {pastAppointments.length}
+            </p>
+          </div>
+        </div>
+
+        <section className="rounded-3xl border border-[#E7DFD3] bg-white p-5 sm:p-6">
+          <div className="mb-4 space-y-1">
+            <h2 className="font-serif text-xl font-medium text-[#1C1B19]">
               Janji Temu Mendatang ({upcomingAppointments.length})
-            </CardTitle>
-            <CardDescription>
-              Lihat jadwal terdekat Anda, simpan ke kalender, atau ubah jadwal bila diperlukan.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {upcomingAppointments.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Belum ada janji temu mendatang yang terhubung dengan akun {user.email}.
+            </h2>
+            <p className="text-xs text-[#6B655D]">
+              Lihat jadwal terdekat Anda, simpan ke Google Calendar, atau ubah jadwal bila
+              diperlukan.
+            </p>
+          </div>
+
+          {upcomingAppointments.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-[#DFD5C5] bg-[#FAF7F2] p-6 text-center">
+              <p className="text-sm font-medium text-[#1C1B19]">
+                Belum ada jadwal kunjungan mendatang.
               </p>
-            ) : (
-              <div className="divide-y divide-border">
-                {upcomingAppointments.map((appt) => {
-                  const confirmationUrl = `/${appt.clinic_slug}/booking/${appt.appointment_id}?token=${encodeURIComponent(appt.booking_token)}`;
-                  const calendarUrl = buildGoogleCalendarUrl({
-                    uid: appt.appointment_id,
-                    title: `${appt.service_name} — ${appt.clinic_name}`,
-                    description: `Pasien: ${appt.patient_name}\nDokter: ${appt.doctor_name}\nLayanan: ${appt.service_name} (${appt.duration_minutes} menit)`,
-                    location: appt.clinic_address,
-                    startsAtIso: appt.starts_at,
-                    endsAtIso: appt.ends_at,
-                  });
+              <p className="mt-1 text-xs text-[#6B655D]">
+                Anda bisa memilih layanan dan jam dokter yang tersedia secara real-time sekarang.
+              </p>
+              <Link
+                href="/rehani-dental-boutique/book"
+                className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-[#1C1B19] px-5 text-xs font-medium text-[#FAF7F2] transition-colors hover:bg-[#2F2D29]"
+              >
+                <span>Jadwalkan Kunjungan Sekarang</span>
+                <ArrowRight className="h-3.5 w-3.5 text-[#DFC180]" aria-hidden="true" />
+              </Link>
+            </div>
+          ) : (
+            <div className="divide-y divide-[#EFE8DC]">
+              {upcomingAppointments.map((appt) => {
+                const confirmationUrl = `/${appt.clinic_slug}/booking/${appt.appointment_id}?token=${encodeURIComponent(appt.booking_token)}`;
+                const calendarUrl = buildGoogleCalendarUrl({
+                  uid: appt.appointment_id,
+                  title: `${appt.service_name} — ${appt.clinic_name}`,
+                  description: `Pasien: ${appt.patient_name}\nDokter: ${appt.doctor_name}\nLayanan: ${appt.service_name} (${appt.duration_minutes} menit)`,
+                  location: appt.clinic_address,
+                  startsAtIso: appt.starts_at,
+                  endsAtIso: appt.ends_at,
+                });
 
-                  return (
-                    <div
-                      key={appt.appointment_id}
-                      className="flex flex-col justify-between gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
-                    >
-                      <div className="space-y-1 text-sm">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-medium text-foreground">
-                            {formatDateTimeInTimezone(appt.starts_at, appt.clinic_timezone)} –{" "}
-                            {formatTimeInTimezone(appt.ends_at, appt.clinic_timezone)}
-                          </span>
-                          <Badge variant="secondary">
-                            {APPOINTMENT_STATUS_LABELS[appt.status]}
-                          </Badge>
-                        </div>
-                        <p className="font-medium text-foreground">
-                          {appt.service_name} · {appt.doctor_name}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {appt.clinic_name}
-                          {appt.clinic_address ? ` · ${appt.clinic_address}` : ""}
-                        </p>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Button asChild variant="outline" size="sm">
-                          <a href={calendarUrl} target="_blank" rel="noopener noreferrer">
-                            <CalendarPlus className="h-4 w-4" />
-                            <span>Kalender</span>
-                          </a>
-                        </Button>
-                        <Button asChild size="sm">
-                          <Link href={confirmationUrl}>Kelola Jadwal</Link>
-                        </Button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">
-              Riwayat Kunjungan ({pastAppointments.length})
-            </CardTitle>
-            <CardDescription>
-              Daftar kunjungan sebelumnya dan tombol cepat untuk booking ulang di klinik yang sama.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {pastAppointments.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Belum ada riwayat kunjungan.</p>
-            ) : (
-              <div className="divide-y divide-border">
-                {pastAppointments.map((appt) => (
+                return (
                   <div
                     key={appt.appointment_id}
-                    className="flex flex-col justify-between gap-3 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
+                    className="flex flex-col justify-between gap-4 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
                   >
                     <div className="space-y-1 text-sm">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-medium text-foreground">
-                          {formatDateTimeInTimezone(appt.starts_at, appt.clinic_timezone)}
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-[#1C1B19] tabular-nums">
+                          <Clock className="h-3.5 w-3.5 text-[#9B7532]" aria-hidden="true" />
+                          {formatDateTimeInTimezone(appt.starts_at, appt.clinic_timezone)} –{" "}
+                          {formatTimeInTimezone(appt.ends_at, appt.clinic_timezone)}
                         </span>
-                        <Badge variant="outline">{APPOINTMENT_STATUS_LABELS[appt.status]}</Badge>
+                        <Badge variant="secondary">
+                          {APPOINTMENT_STATUS_LABELS[appt.status]}
+                        </Badge>
                       </div>
-                      <p className="text-foreground">
+                      <p className="font-medium text-[#1C1B19]">
                         {appt.service_name} · {appt.doctor_name}
                       </p>
-                      <p className="text-xs text-muted-foreground">{appt.clinic_name}</p>
+                      <p className="text-xs text-[#6B655D]">
+                        {appt.clinic_name}
+                        {appt.clinic_address ? ` · ${appt.clinic_address}` : ""}
+                      </p>
                     </div>
 
-                    <Button asChild variant="outline" size="sm">
-                      <Link href={`/${appt.clinic_slug}/book`}>Booking Ulang</Link>
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        asChild
+                        variant="outline"
+                        size="sm"
+                        className="h-10 rounded-full border-[#D7CCBC]"
+                      >
+                        <a href={calendarUrl} target="_blank" rel="noopener noreferrer">
+                          <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+                          <span>Kalender</span>
+                        </a>
+                      </Button>
+                      <Button
+                        asChild
+                        size="sm"
+                        className="h-10 rounded-full bg-[#1C1B19] text-[#FAF7F2] hover:bg-[#2F2D29]"
+                      >
+                        <Link href={confirmationUrl}>Kelola Jadwal</Link>
+                      </Button>
+                    </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        <section className="rounded-3xl border border-[#E7DFD3] bg-white p-5 sm:p-6">
+          <div className="mb-4 space-y-1">
+            <h2 className="font-serif text-xl font-medium text-[#1C1B19]">
+              Riwayat Kunjungan ({pastAppointments.length})
+            </h2>
+            <p className="text-xs text-[#6B655D]">
+              Daftar kunjungan sebelumnya dan tombol cepat untuk booking ulang di klinik yang sama.
+            </p>
+          </div>
+
+          {pastAppointments.length === 0 ? (
+            <p className="text-sm text-[#6B655D]">Belum ada riwayat kunjungan sebelumnya.</p>
+          ) : (
+            <div className="divide-y divide-[#EFE8DC]">
+              {pastAppointments.map((appt) => (
+                <div
+                  key={appt.appointment_id}
+                  className="flex flex-col justify-between gap-3 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
+                >
+                  <div className="space-y-1 text-sm">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium text-[#1C1B19] tabular-nums">
+                        {formatDateTimeInTimezone(appt.starts_at, appt.clinic_timezone)}
+                      </span>
+                      <Badge variant="outline">{APPOINTMENT_STATUS_LABELS[appt.status]}</Badge>
+                    </div>
+                    <p className="text-[#1C1B19]">
+                      {appt.service_name} · {appt.doctor_name}
+                    </p>
+                    <p className="text-xs text-[#6B655D]">{appt.clinic_name}</p>
+                  </div>
+
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="sm"
+                    className="h-10 rounded-full border-[#D7CCBC]"
+                  >
+                    <Link href={`/${appt.clinic_slug}/book`}>Booking Ulang</Link>
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
 
         {userProfile ? (
           <UserProfileWorkspace profile={userProfile} roleLabel="Pasien" />

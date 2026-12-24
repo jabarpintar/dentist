@@ -291,10 +291,10 @@ export function PublicBookingForm({
                 <span className="text-muted-foreground">
                   Masuk sebagai{" "}
                   <strong className="text-foreground">{signedInPatient.email}</strong>. Riwayat
-                  janji temu akan otomatis tersimpan di Portal Pasien Anda.
+                  janji temu akan otomatis tersimpan di halaman Jadwal Saya.
                 </span>
                 <Button asChild variant="link" size="sm" className="h-auto p-0 text-xs">
-                  <Link href="/portal">Buka Portal Pasien</Link>
+                  <Link href="/portal">Buka Jadwal Saya</Link>
                 </Button>
               </div>
             ) : (
