@@ -43,13 +43,42 @@ export interface DoctorDashboardData {
   statusBreakdown: BreakdownItem[];
 }
 
+export interface FrontOfficeCalendarDay {
+  dateIso: string;
+  shortDay: string;
+  dayNum: string;
+  monthShort: string;
+  count: number;
+}
+
+export interface FrontOfficeCalendarAppointment extends DashboardAppointmentSummary {
+  dateIso: string;
+  startTimeLabel: string;
+  endTimeLabel: string;
+  formattedDateTime: string;
+}
+
+export interface FrontOfficeDoctorPulse {
+  id: string;
+  full_name: string;
+  todayCount: number;
+}
+
 export interface ReceptionistDashboardData {
+  todayIso: string;
   todayTotal: number;
   pendingTotal: number;
+  confirmedTodayTotal: number;
   checkedInTotal: number;
   completedTodayTotal: number;
+  unpaidInvoicesCount: number;
+  unpaidInvoicesTotal: number;
+  dueFollowupsCount: number;
   pendingAppointments: DashboardAppointmentSummary[];
   todayAppointments: DashboardAppointmentSummary[];
+  calendarDays: FrontOfficeCalendarDay[];
+  calendarAppointments: FrontOfficeCalendarAppointment[];
+  activeDoctors: FrontOfficeDoctorPulse[];
   todayByDoctor: BreakdownItem[];
   sourceBreakdown: BreakdownItem[];
 }
@@ -326,25 +355,71 @@ export async function getDoctorDashboardData(
   };
 }
 
+const SHORT_DAYS_ID = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"] as const;
+const SHORT_MONTHS_ID = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "Mei",
+  "Jun",
+  "Jul",
+  "Agu",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Des",
+] as const;
+
+function parseIsoDateMeta(dateIso: string): { shortDay: string; dayNum: string; monthShort: string } {
+  const [y, m, d] = dateIso.split("-").map(Number);
+  const utcDate = new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1, d ?? 1));
+  return {
+    shortDay: SHORT_DAYS_ID[utcDate.getUTCDay()] ?? "",
+    dayNum: String(d ?? 1).padStart(2, "0"),
+    monthShort: SHORT_MONTHS_ID[(m ?? 1) - 1] ?? "",
+  };
+}
+
 export async function getReceptionistDashboardData(
   clinicId: string,
   clinicTimezone: string
 ): Promise<ReceptionistDashboardData> {
   const supabase = await createSupabaseServerClient();
   const todayIso = getTodayIsoInTimezone(clinicTimezone);
+  const sevenDaysEndIso = addDaysToIsoDate(todayIso, 6);
   const startOfLookback = new Date(Date.now() - 30 * 86_400_000).toISOString();
 
-  const { data } = await supabase
-    .from("appointments")
-    .select(
-      "id, doctor_id, starts_at, ends_at, status, source, doctors!inner(full_name), services!inner(name, duration_minutes), patients!inner(full_name, phone)"
-    )
-    .eq("clinic_id", clinicId)
-    .gte("starts_at", startOfLookback)
-    .order("starts_at", { ascending: true })
-    .limit(200);
+  const [appointmentsRes, doctorsRes, unpaidInvoicesRes, dueFollowupsRes] = await Promise.all([
+    supabase
+      .from("appointments")
+      .select(
+        "id, doctor_id, starts_at, ends_at, status, source, doctors!inner(full_name), services!inner(name, duration_minutes), patients!inner(full_name, phone)"
+      )
+      .eq("clinic_id", clinicId)
+      .gte("starts_at", startOfLookback)
+      .order("starts_at", { ascending: true })
+      .limit(300),
+    supabase
+      .from("doctors")
+      .select("id, full_name")
+      .eq("clinic_id", clinicId)
+      .eq("is_active", true)
+      .order("full_name", { ascending: true }),
+    supabase
+      .from("invoices")
+      .select("total_amount")
+      .eq("clinic_id", clinicId)
+      .eq("status", "unpaid"),
+    supabase
+      .from("crm_followups")
+      .select("id", { count: "exact", head: true })
+      .eq("clinic_id", clinicId)
+      .eq("status", "pending")
+      .lte("due_date", todayIso),
+  ]);
 
-  const mapped = (data ?? []).map(mapAppointmentRow);
+  const mapped = (appointmentsRes.data ?? []).map(mapAppointmentRow);
   const nowMs = Date.now();
 
   const todayAppointments = mapped.filter(
@@ -352,25 +427,95 @@ export async function getReceptionistDashboardData(
   );
   const pendingAppointments = mapped
     .filter((row) => row.status === "pending" && new Date(row.starts_at).getTime() >= nowMs)
-    .slice(0, 10);
+    .slice(0, 12);
 
-  const byDoctorMap = new Map<string, number>();
+  const byDoctorNameMap = new Map<string, number>();
+  const byDoctorIdMap = new Map<string, number>();
   for (const row of todayAppointments) {
     if (row.status !== "cancelled") {
-      byDoctorMap.set(row.doctor_name, (byDoctorMap.get(row.doctor_name) ?? 0) + 1);
+      byDoctorNameMap.set(row.doctor_name, (byDoctorNameMap.get(row.doctor_name) ?? 0) + 1);
+      byDoctorIdMap.set(row.doctor_id, (byDoctorIdMap.get(row.doctor_id) ?? 0) + 1);
     }
   }
+
+  const timeFormatter = new Intl.DateTimeFormat("id-ID", {
+    timeZone: clinicTimezone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+  const dateTimeFormatter = new Intl.DateTimeFormat("id-ID", {
+    timeZone: clinicTimezone,
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+
+  const dayCountMap = new Map<string, number>();
+  const calendarDateIsos: string[] = [];
+  for (let offset = 0; offset < 7; offset += 1) {
+    const iso = addDaysToIsoDate(todayIso, offset);
+    calendarDateIsos.push(iso);
+    dayCountMap.set(iso, 0);
+  }
+
+  const calendarAppointments: FrontOfficeCalendarAppointment[] = [];
+  for (const row of mapped) {
+    const rowDateIso = getTodayIsoInTimezone(clinicTimezone, new Date(row.starts_at));
+    if (rowDateIso >= todayIso && rowDateIso <= sevenDaysEndIso && row.status !== "cancelled") {
+      dayCountMap.set(rowDateIso, (dayCountMap.get(rowDateIso) ?? 0) + 1);
+      calendarAppointments.push({
+        ...row,
+        dateIso: rowDateIso,
+        startTimeLabel: timeFormatter.format(new Date(row.starts_at)),
+        endTimeLabel: timeFormatter.format(new Date(row.ends_at)),
+        formattedDateTime: dateTimeFormatter.format(new Date(row.starts_at)),
+      });
+    }
+  }
+
+  const calendarDays: FrontOfficeCalendarDay[] = calendarDateIsos.map((dateIso) => {
+    const meta = parseIsoDateMeta(dateIso);
+    return {
+      dateIso,
+      ...meta,
+      count: dayCountMap.get(dateIso) ?? 0,
+    };
+  });
+
+  const activeDoctors: FrontOfficeDoctorPulse[] = (doctorsRes.data ?? []).map((doc) => ({
+    id: doc.id,
+    full_name: doc.full_name,
+    todayCount: byDoctorIdMap.get(doc.id) ?? 0,
+  }));
+
+  const unpaidInvoices = unpaidInvoicesRes.data ?? [];
+  const unpaidInvoicesTotal = unpaidInvoices.reduce(
+    (sum, item) => sum + Number(item.total_amount ?? 0),
+    0
+  );
+
   const publicSourceCount = mapped.filter((row) => row.source === "public_booking").length;
   const dashboardSourceCount = mapped.filter((row) => row.source === "dashboard").length;
 
   return {
+    todayIso,
     todayTotal: todayAppointments.filter((row) => row.status !== "cancelled").length,
     pendingTotal: pendingAppointments.length,
+    confirmedTodayTotal: todayAppointments.filter((row) => row.status === "confirmed").length,
     checkedInTotal: todayAppointments.filter((row) => row.status === "checked_in").length,
     completedTodayTotal: todayAppointments.filter((row) => row.status === "completed").length,
+    unpaidInvoicesCount: unpaidInvoices.length,
+    unpaidInvoicesTotal,
+    dueFollowupsCount: dueFollowupsRes.count ?? 0,
     pendingAppointments,
     todayAppointments,
-    todayByDoctor: Array.from(byDoctorMap.entries()).map(([label, value]) => ({ label, value })),
+    calendarDays,
+    calendarAppointments,
+    activeDoctors,
+    todayByDoctor: Array.from(byDoctorNameMap.entries()).map(([label, value]) => ({
+      label,
+      value,
+    })),
     sourceBreakdown: [
       { label: "Booking Online (Halaman Publik)", value: publicSourceCount },
       { label: "Input Manual / Walk-in", value: dashboardSourceCount },
