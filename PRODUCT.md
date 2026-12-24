@@ -7,7 +7,7 @@
 - **Project name:** `dentist`
 - **GitHub repo:** `dentist`
 - **Supabase project:** `dentist`
-- **Scope:** MVP only
+- **Scope:** MVP + V2 Expansion (Role Dashboards, Patient Portal, Basic Dental EMR, Dental CRM)
 
 ## Target Users & Roles
 
@@ -51,18 +51,31 @@ All roles are scoped per clinic via clinic membership.
    - Rescheduling with slot conflict validation.
 
 6. **Basic staff & patient records**
-   - Staff membership list with role assignment (`clinic_admin`, `doctor`, `receptionist`).
-   - Basic patient contact directory scoped per clinic (name, phone, email, basic booking history). No clinical data.
+   - Staff membership list with role assignment (`clinic_admin`, `doctor`, `receptionist`) and shareable staff invitation links (`/invite/{token}`).
+   - Basic patient contact directory scoped per clinic (name, phone, email, basic booking history).
 
-## Out of Scope (Non-MVP)
+## V2 Features (Implemented)
 
-The following are explicitly excluded from MVP:
+7. **Role-based dashboards & Indonesian casual-formal UX**
+   - Tailored `/dashboard` views for `clinic_admin` (KPIs & readiness), `doctor` (today's personal queue & quick check-in/complete), and `receptionist` (front-desk confirmation & arrival board with 1-click WhatsApp reminders).
+8. **Hybrid Guest + Google OAuth Patient Portal (`/portal`)**
+   - Optional Gmail sign-in on `/{slug}/book` for autofill and automatic history linking while keeping guest booking frictionless.
+   - `/portal` displays upcoming appointments (calendar export, self-service reschedule/cancel) and past visit history (1-click re-booking).
+9. **Basic Dental EMR & FDI Odontogram (`/dashboard/patients/[patientId]`)**
+   - Clinic-scoped patient medical profiles (blood type, allergies, medical conditions, medications), SOAP visit notes, interactive 32-tooth FDI odontogram picker, private attachments (`medical-attachments` bucket with short-lived Signed URLs), and immutable audit logs.
+   - Strictly restricted via RLS to `clinic_admin` and `doctor` (`receptionist` and `anon` have zero access).
+10. **Dental CRM & Patient Retention (`/dashboard/crm`)**
+    - Automatic patient segmentation (New, Regular, Needs Recall >6 months, No-Show Risk), preference tags, recall follow-up queue, and 1-click WhatsApp recall messaging (`wa.me`).
+11. **Operational Hardening**
+    - Configurable sterilization `buffer_minutes` between appointments, anti-spam cap (max 3 active upcoming bookings per phone per clinic), Next Available Dates quick-pick, and 1-click starter dental services preset.
+
+## Out of Scope (Future Phases)
+
+The following remain excluded:
 - Online payments, invoicing, deposits, refunds, or insurance claims
-- Electronic medical records (EMR), odontograms, diagnoses, prescriptions, X-rays, or clinical notes
-- WhatsApp, SMS, or automated messaging workflows (email confirmation optional post-MVP)
+- Automated paid WhatsApp Business API / SMS broadcast gateways (currently 1-click `wa.me`)
 - Multi-branch / franchise hierarchies within a single tenant
 - Inventory, lab orders, or pharmacy management
-- Patient accounts / patient portal login
 - Native mobile apps
 - Public clinic marketplace / cross-clinic search directory
-- SaaS subscription billing / metering (managed manually during MVP)
+- SaaS subscription billing / metering

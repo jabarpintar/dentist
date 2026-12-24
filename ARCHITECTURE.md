@@ -18,22 +18,28 @@ dentist/
 │   └── images/
 ├── src/
 │   ├── app/
-│   │   ├── (auth)/                   # Authentication flows
+│   │   ├── (auth)/                   # Authentication & invite flows
 │   │   │   ├── login/
 │   │   │   ├── signup/
 │   │   │   ├── forgot-password/
-│   │   │   └── callback/             # Supabase auth code exchange
+│   │   │   ├── reset-password/
+│   │   │   ├── onboarding/
+│   │   │   ├── invite/[token]/
+│   │   │   └── callback/             # Supabase auth & Google OAuth code exchange
 │   │   ├── (dashboard)/              # Authenticated clinic staff workspace
 │   │   │   └── dashboard/
 │   │   │       ├── appointments/
+│   │   │       ├── crm/
 │   │   │       ├── doctors/
 │   │   │       ├── schedules/
 │   │   │       ├── services/
 │   │   │       ├── patients/
+│   │   │       │   └── [patientId]/  # Dental EMR & FDI Odontogram
 │   │   │       ├── staff/
 │   │   │       └── settings/
 │   │   ├── (marketing)/              # Public SaaS landing page
-│   │   ├── (public)/                 # Tenant-scoped public booking storefront
+│   │   ├── (public)/                 # Public booking storefront & Patient Portal
+│   │   │   ├── portal/               # Authenticated patient appointment portal
 │   │   │   └── [slug]/
 │   │   │       ├── book/
 │   │   │       └── booking/
@@ -49,7 +55,9 @@ dentist/
 │   │   ├── auth/
 │   │   ├── booking/
 │   │   ├── clinics/
+│   │   ├── crm/
 │   │   ├── doctors/
+│   │   ├── emr/
 │   │   ├── patients/
 │   │   ├── schedules/
 │   │   ├── services/
