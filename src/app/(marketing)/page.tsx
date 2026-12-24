@@ -7,14 +7,19 @@ import {
   Coffee,
   Heart,
   MapPin,
+  Navigation,
   Phone,
   ShieldCheck,
   Sparkles,
   Star,
 } from "lucide-react";
+import { BoutiqueGallery } from "@/components/shared/BoutiqueGallery";
+import { FaqAccordion } from "@/components/shared/FaqAccordion";
 import { RehaniLogo } from "@/components/shared/RehaniLogo";
+import { RevealOnScroll } from "@/components/shared/RevealOnScroll";
 import { HeroInlineBookingBar } from "@/features/booking/components/HeroInlineBookingBar";
 import { getPublicClinicCatalog } from "@/features/booking/queries/booking-queries";
+import { RehaniConciergeWidget } from "@/features/concierge/components/RehaniConciergeWidget";
 import { getRehaniDoctorPortrait } from "@/lib/constants/rehani-doctors";
 import { formatCurrencyAmount } from "@/lib/utils/date";
 
@@ -81,6 +86,34 @@ const TESTIMONIALS = [
       "Staf luar biasa ramah, dokter sangat informatif menjelaskan kondisi gigi. Suasananya hangat seperti lounge, bukan klinik yang menegangkan.",
     author: "Pasien Rehani Dental Boutique",
     context: "Rating 4,9 dari 636 Ulasan",
+  },
+] as const;
+
+const FAQ_ITEMS = [
+  {
+    question: "Apakah harus membayar DP di awal saat booking online?",
+    answer:
+      "Tidak. Rehani Dental Boutique tidak pernah memungut biaya atau DP di awal sebelum pemeriksaan. Pembayaran dilakukan di klinik setelah pemeriksaan dan tindakan selesai sesuai layanan yang diberikan.",
+  },
+  {
+    question: "Apakah perawatan scaling atau cabut gigi di sini terasa sakit?",
+    answer:
+      "Tim dokter kami menggunakan pendekatan lembut, komunikatif, dan bertahap. Setiap langkah dijelaskan terlebih dahulu agar Anda merasa tenang dan minim rasa ngilu atau cemas.",
+  },
+  {
+    question: "Apakah klinik ramah untuk anak-anak (kids friendly)?",
+    answer:
+      "Sangat ramah anak. Ruang tunggu kami hangat seperti lounge keluarga, dilengkapi free minuman/snack, dan dokter kami terbiasa mendampingi kunjungan pertama anak dengan sabar.",
+  },
+  {
+    question: "Metode pembayaran apa saja yang diterima di klinik?",
+    answer:
+      "Kami menerima pembayaran tunai, transfer/QRIS, kartu debit, dan kartu kredit. Kuitansi digital rapi juga dapat langsung dikirimkan ke WhatsApp Anda.",
+  },
+  {
+    question: "Bagaimana jika saya mendadak perlu mengubah atau membatalkan jadwal?",
+    answer:
+      "Setelah booking berhasil, Anda mendapatkan tautan konfirmasi pribadi untuk menjadwal ulang (reschedule) atau membatalkan kunjungan secara mandiri kapan saja, atau hubungi admin resmi kami di 0811-1181-3052.",
   },
 ] as const;
 
@@ -258,42 +291,26 @@ export default async function MarketingHomePage() {
         </section>
 
         <section id="suasana" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-          <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div className="max-w-2xl space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B7532]">
-                Suasana Rehani Dental Boutique
+          <RevealOnScroll>
+            <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <div className="max-w-2xl space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B7532]">
+                  Suasana Rehani Dental Boutique
+                </p>
+                <h2 className="font-serif text-3xl font-medium tracking-tight text-[#1C1B19] sm:text-4xl">
+                  Lebih dari sekadar klinik—sebuah ruang jeda yang menenangkan.
+                </h2>
+              </div>
+              <p className="max-w-sm text-sm leading-relaxed text-[#6B655D]">
+                Klik foto untuk melihat detail suasana ruang tunggu, lengkungan hangat, dan ruang
+                perawatan steril kami.
               </p>
-              <h2 className="font-serif text-3xl font-medium tracking-tight text-[#1C1B19] sm:text-4xl">
-                Lebih dari sekadar klinik—sebuah ruang jeda yang menenangkan.
-              </h2>
             </div>
-            <p className="max-w-sm text-sm leading-relaxed text-[#6B655D]">
-              Setiap sudut dirancang dengan material kayu hangat, pencahayaan lembut, dan keramahan
-              tulus khas Sukabumi.
-            </p>
-          </div>
+          </RevealOnScroll>
 
-          <div className="grid gap-6 md:grid-cols-3">
-            {GALLERY_HIGHLIGHTS.map((item) => (
-              <article key={item.title} className="group space-y-3.5">
-                <div className="overflow-hidden rounded-3xl border border-[#E7DFD3] bg-[#EDE6DA]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={item.src}
-                    alt={item.alt}
-                    className="aspect-[4/5] w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
-                  />
-                </div>
-                <div className="space-y-1 px-1">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9B7532]">
-                    {item.eyebrow}
-                  </p>
-                  <h3 className="font-serif text-xl font-medium text-[#1C1B19]">{item.title}</h3>
-                  <p className="text-sm leading-relaxed text-[#5A554E]">{item.description}</p>
-                </div>
-              </article>
-            ))}
-          </div>
+          <RevealOnScroll delayMs={90}>
+            <BoutiqueGallery items={GALLERY_HIGHLIGHTS} />
+          </RevealOnScroll>
 
           <div className="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E7DFD3] bg-white px-5 py-4">
             {HOSPITALITY_ITEMS.map((item) => {
@@ -553,7 +570,40 @@ export default async function MarketingHomePage() {
               ))}
             </div>
 
-            <div className="mt-14 overflow-hidden rounded-[28px] bg-[#1C1B19] px-6 py-10 text-[#FAF7F2] sm:px-12 sm:py-14">
+            <RevealOnScroll delayMs={100}>
+              <div className="mt-16 grid gap-10 border-t border-[#E7DFD3] pt-16 lg:grid-cols-12">
+                <div className="space-y-4 lg:col-span-5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B7532]">
+                    Pertanyaan Umum &amp; Lokasi
+                  </p>
+                  <h2 className="font-serif text-3xl font-medium tracking-tight text-[#1C1B19]">
+                    Semua hal yang perlu Anda tahu sebelum berkunjung.
+                  </h2>
+                  <p className="text-sm leading-relaxed text-[#5A554E]">
+                    Masih ada pertanyaan khusus seputar perawatan atau kondisi gigi Anda? Gunakan
+                    asisten <strong>Tanya Rehani 24/7</strong> di pojok kanan bawah atau langsung
+                    kunjungi klinik kami di Gunungpuyuh, Sukabumi.
+                  </p>
+                  <div className="pt-1">
+                    <a
+                      href="https://maps.app.goo.gl/cnibyecztCWs2jS16"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-11 items-center gap-2 rounded-full border border-[#D4C7B4] bg-[#FAF7F2] px-5 text-xs font-semibold text-[#1C1B19] transition-colors hover:border-[#1C1B19] hover:bg-[#1C1B19] hover:text-[#FAF7F2]"
+                    >
+                      <Navigation className="h-3.5 w-3.5 text-[#9B7532]" aria-hidden="true" />
+                      <span>Buka Petunjuk Arah Google Maps</span>
+                    </a>
+                  </div>
+                </div>
+                <div className="lg:col-span-7">
+                  <FaqAccordion items={FAQ_ITEMS} />
+                </div>
+              </div>
+            </RevealOnScroll>
+
+            <RevealOnScroll delayMs={120}>
+              <div className="mt-14 overflow-hidden rounded-[28px] bg-[#1C1B19] px-6 py-10 text-[#FAF7F2] sm:px-12 sm:py-14">
               <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
                 <div className="max-w-2xl space-y-2">
                   <p className="text-xs font-medium uppercase tracking-[0.18em] text-[#DFC180]">
@@ -576,6 +626,7 @@ export default async function MarketingHomePage() {
                 </Link>
               </div>
             </div>
+            </RevealOnScroll>
           </div>
         </section>
       </main>
@@ -619,6 +670,14 @@ export default async function MarketingHomePage() {
           </div>
         </div>
       </footer>
+
+      <RehaniConciergeWidget
+        clinicName="Rehani Dental Boutique"
+        clinicSlug={CLINIC_SLUG}
+        whatsappPhone="081111813052"
+        services={services}
+        doctors={doctors}
+      />
 
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E7DFD3] bg-[#FAF7F2]/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md sm:hidden">
         <Link
