@@ -10,7 +10,7 @@ import { getActiveClinicContext } from "@/lib/auth/session";
 import { getTodayIsoInTimezone } from "@/lib/utils/date";
 
 export const metadata: Metadata = {
-  title: "Appointments",
+  title: "Janji Temu",
 };
 
 export default async function DashboardAppointmentsPage() {
@@ -29,8 +29,8 @@ export default async function DashboardAppointmentsPage() {
   return (
     <>
       <PageHeader
-        title="Appointments"
-        description="Manage clinic bookings, update appointment status, create walk-in bookings, and reschedule."
+        title="Janji Temu"
+        description="Kelola booking pasien, perbarui status kunjungan, buat jadwal walk-in, dan atur ulang jadwal."
       />
       <AppointmentsManager
         appointments={appointments}

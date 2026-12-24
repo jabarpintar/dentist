@@ -6,7 +6,7 @@ import { listClinicPatients } from "@/features/patients/queries/patient-queries"
 import { getActiveClinicContext } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
-  title: "Patients",
+  title: "Pasien",
 };
 
 export default async function DashboardPatientsPage() {
@@ -21,8 +21,8 @@ export default async function DashboardPatientsPage() {
   return (
     <>
       <PageHeader
-        title="Patients"
-        description="Clinic-scoped patient contact directory and booking history summary."
+        title="Direktori Pasien"
+        description="Daftar kontak pasien klinik beserta ringkasan riwayat kunjungan."
       />
       <PatientsManager
         patients={patients}

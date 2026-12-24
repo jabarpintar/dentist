@@ -8,7 +8,7 @@ import { getPublicClinicBySlug } from "@/lib/tenant/resolve-slug";
 import { getTodayIsoInTimezone } from "@/lib/utils/date";
 
 export const metadata: Metadata = {
-  title: "Book Appointment",
+  title: "Jadwalkan Kunjungan",
 };
 
 export default async function PublicBookPage({
@@ -34,7 +34,7 @@ export default async function PublicBookPage({
     <div className="space-y-4">
       <div>
         <Button asChild variant="ghost" size="sm">
-          <Link href={`/${clinic.slug}`}>← Back to {clinic.name}</Link>
+          <Link href={`/${clinic.slug}`}>← Kembali ke {clinic.name}</Link>
         </Button>
       </div>
       <PublicBookingForm

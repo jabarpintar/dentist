@@ -1,0 +1,282 @@
+import "server-only";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { addDaysToIsoDate, getTodayIsoInTimezone } from "@/lib/utils/date";
+import type { AppointmentSource, AppointmentStatus } from "@/types/database.types";
+
+export interface DashboardAppointmentSummary {
+  id: string;
+  doctor_id: string;
+  doctor_name: string;
+  service_name: string;
+  duration_minutes: number;
+  patient_name: string;
+  patient_phone: string;
+  starts_at: string;
+  ends_at: string;
+  status: AppointmentStatus;
+  source: AppointmentSource;
+}
+
+export interface AdminDashboardData {
+  activeDoctorsCount: number;
+  activeServicesCount: number;
+  activeSchedulesCount: number;
+  totalPatientsCount: number;
+  todayCount: number;
+  pendingCount: number;
+  upcomingWeekCount: number;
+  cancelledOrNoShowRecentCount: number;
+  upcomingAppointments: DashboardAppointmentSummary[];
+}
+
+export interface DoctorDashboardData {
+  doctorProfile: { id: string; full_name: string; specialty: string | null } | null;
+  todayAppointments: DashboardAppointmentSummary[];
+  upcomingAppointments: DashboardAppointmentSummary[];
+  weeklySchedulesCount: number;
+  upcomingOverridesCount: number;
+}
+
+export interface ReceptionistDashboardData {
+  todayTotal: number;
+  pendingTotal: number;
+  checkedInTotal: number;
+  completedTodayTotal: number;
+  pendingAppointments: DashboardAppointmentSummary[];
+  todayAppointments: DashboardAppointmentSummary[];
+}
+
+function mapAppointmentRow(row: {
+  id: string;
+  doctor_id: string;
+  starts_at: string;
+  ends_at: string;
+  status: AppointmentStatus;
+  source: AppointmentSource;
+  doctors: { full_name: string } | { full_name: string }[] | null;
+  services:
+    | { name: string; duration_minutes: number }
+    | { name: string; duration_minutes: number }[]
+    | null;
+  patients: { full_name: string; phone: string } | { full_name: string; phone: string }[] | null;
+}): DashboardAppointmentSummary {
+  const doctor = Array.isArray(row.doctors) ? row.doctors[0] : row.doctors;
+  const service = Array.isArray(row.services) ? row.services[0] : row.services;
+  const patient = Array.isArray(row.patients) ? row.patients[0] : row.patients;
+
+  return {
+    id: row.id,
+    doctor_id: row.doctor_id,
+    doctor_name: doctor?.full_name ?? "Dokter",
+    service_name: service?.name ?? "Layanan",
+    duration_minutes: service?.duration_minutes ?? 30,
+    patient_name: patient?.full_name ?? "Pasien",
+    patient_phone: patient?.phone ?? "",
+    starts_at: row.starts_at,
+    ends_at: row.ends_at,
+    status: row.status,
+    source: row.source,
+  };
+}
+
+export async function getAdminDashboardData(
+  clinicId: string,
+  clinicTimezone: string
+): Promise<AdminDashboardData> {
+  const supabase = await createSupabaseServerClient();
+  const todayIso = getTodayIsoInTimezone(clinicTimezone);
+  const weekAheadIso = addDaysToIsoDate(todayIso, 7);
+  const thirtyDaysAgoIso = new Date(Date.now() - 30 * 86_400_000).toISOString();
+
+  const [doctorsRes, servicesRes, schedulesRes, patientsRes, appointmentsRes] = await Promise.all([
+    supabase
+      .from("doctors")
+      .select("id", { count: "exact", head: true })
+      .eq("clinic_id", clinicId)
+      .eq("is_active", true),
+    supabase
+      .from("services")
+      .select("id", { count: "exact", head: true })
+      .eq("clinic_id", clinicId)
+      .eq("is_active", true),
+    supabase
+      .from("doctor_schedules")
+      .select("id", { count: "exact", head: true })
+      .eq("clinic_id", clinicId)
+      .eq("is_active", true),
+    supabase
+      .from("patients")
+      .select("id", { count: "exact", head: true })
+      .eq("clinic_id", clinicId),
+    supabase
+      .from("appointments")
+      .select(
+        "id, doctor_id, starts_at, ends_at, status, source, doctors!inner(full_name), services!inner(name, duration_minutes), patients!inner(full_name, phone)"
+      )
+      .eq("clinic_id", clinicId)
+      .gte("starts_at", thirtyDaysAgoIso)
+      .order("starts_at", { ascending: true })
+      .limit(300),
+  ]);
+
+  const allRows = (appointmentsRes.data ?? []).map(mapAppointmentRow);
+  const nowMs = Date.now();
+
+  let todayCount = 0;
+  let pendingCount = 0;
+  let upcomingWeekCount = 0;
+  let cancelledOrNoShowRecentCount = 0;
+  const upcomingAppointments: DashboardAppointmentSummary[] = [];
+
+  for (const row of allRows) {
+    const rowDate = getTodayIsoInTimezone(clinicTimezone, new Date(row.starts_at));
+    const startMs = new Date(row.starts_at).getTime();
+
+    if (rowDate === todayIso && row.status !== "cancelled") {
+      todayCount += 1;
+    }
+    if (row.status === "pending" && startMs >= nowMs) {
+      pendingCount += 1;
+    }
+    if (
+      rowDate >= todayIso &&
+      rowDate <= weekAheadIso &&
+      (row.status === "pending" || row.status === "confirmed" || row.status === "checked_in")
+    ) {
+      upcomingWeekCount += 1;
+    }
+    if (row.status === "cancelled" || row.status === "no_show") {
+      cancelledOrNoShowRecentCount += 1;
+    }
+    if (
+      startMs >= nowMs &&
+      (row.status === "pending" || row.status === "confirmed" || row.status === "checked_in") &&
+      upcomingAppointments.length < 6
+    ) {
+      upcomingAppointments.push(row);
+    }
+  }
+
+  return {
+    activeDoctorsCount: doctorsRes.count ?? 0,
+    activeServicesCount: servicesRes.count ?? 0,
+    activeSchedulesCount: schedulesRes.count ?? 0,
+    totalPatientsCount: patientsRes.count ?? 0,
+    todayCount,
+    pendingCount,
+    upcomingWeekCount,
+    cancelledOrNoShowRecentCount,
+    upcomingAppointments,
+  };
+}
+
+export async function getDoctorDashboardData(
+  clinicId: string,
+  memberId: string,
+  clinicTimezone: string
+): Promise<DoctorDashboardData> {
+  const supabase = await createSupabaseServerClient();
+  const todayIso = getTodayIsoInTimezone(clinicTimezone);
+
+  const { data: doctor } = await supabase
+    .from("doctors")
+    .select("id, full_name, specialty")
+    .eq("clinic_id", clinicId)
+    .eq("member_id", memberId)
+    .maybeSingle();
+
+  if (!doctor) {
+    return {
+      doctorProfile: null,
+      todayAppointments: [],
+      upcomingAppointments: [],
+      weeklySchedulesCount: 0,
+      upcomingOverridesCount: 0,
+    };
+  }
+
+  const startOfLookback = new Date(Date.now() - 24 * 3_600_000).toISOString();
+
+  const [appointmentsRes, schedulesRes, overridesRes] = await Promise.all([
+    supabase
+      .from("appointments")
+      .select(
+        "id, doctor_id, starts_at, ends_at, status, source, doctors!inner(full_name), services!inner(name, duration_minutes), patients!inner(full_name, phone)"
+      )
+      .eq("clinic_id", clinicId)
+      .eq("doctor_id", doctor.id)
+      .gte("starts_at", startOfLookback)
+      .order("starts_at", { ascending: true })
+      .limit(100),
+    supabase
+      .from("doctor_schedules")
+      .select("id", { count: "exact", head: true })
+      .eq("clinic_id", clinicId)
+      .eq("doctor_id", doctor.id)
+      .eq("is_active", true),
+    supabase
+      .from("schedule_overrides")
+      .select("id", { count: "exact", head: true })
+      .eq("clinic_id", clinicId)
+      .eq("doctor_id", doctor.id)
+      .gte("override_date", todayIso),
+  ]);
+
+  const mapped = (appointmentsRes.data ?? []).map(mapAppointmentRow);
+  const todayAppointments = mapped.filter(
+    (row) => getTodayIsoInTimezone(clinicTimezone, new Date(row.starts_at)) === todayIso
+  );
+  const upcomingAppointments = mapped
+    .filter(
+      (row) =>
+        getTodayIsoInTimezone(clinicTimezone, new Date(row.starts_at)) > todayIso &&
+        (row.status === "pending" || row.status === "confirmed")
+    )
+    .slice(0, 6);
+
+  return {
+    doctorProfile: doctor,
+    todayAppointments,
+    upcomingAppointments,
+    weeklySchedulesCount: schedulesRes.count ?? 0,
+    upcomingOverridesCount: overridesRes.count ?? 0,
+  };
+}
+
+export async function getReceptionistDashboardData(
+  clinicId: string,
+  clinicTimezone: string
+): Promise<ReceptionistDashboardData> {
+  const supabase = await createSupabaseServerClient();
+  const todayIso = getTodayIsoInTimezone(clinicTimezone);
+  const startOfLookback = new Date(Date.now() - 24 * 3_600_000).toISOString();
+
+  const { data } = await supabase
+    .from("appointments")
+    .select(
+      "id, doctor_id, starts_at, ends_at, status, source, doctors!inner(full_name), services!inner(name, duration_minutes), patients!inner(full_name, phone)"
+    )
+    .eq("clinic_id", clinicId)
+    .gte("starts_at", startOfLookback)
+    .order("starts_at", { ascending: true })
+    .limit(200);
+
+  const mapped = (data ?? []).map(mapAppointmentRow);
+  const nowMs = Date.now();
+
+  const todayAppointments = mapped.filter(
+    (row) => getTodayIsoInTimezone(clinicTimezone, new Date(row.starts_at)) === todayIso
+  );
+  const pendingAppointments = mapped
+    .filter((row) => row.status === "pending" && new Date(row.starts_at).getTime() >= nowMs)
+    .slice(0, 10);
+
+  return {
+    todayTotal: todayAppointments.filter((row) => row.status !== "cancelled").length,
+    pendingTotal: pendingAppointments.length,
+    checkedInTotal: todayAppointments.filter((row) => row.status === "checked_in").length,
+    completedTodayTotal: todayAppointments.filter((row) => row.status === "completed").length,
+    pendingAppointments,
+    todayAppointments,
+  };
+}

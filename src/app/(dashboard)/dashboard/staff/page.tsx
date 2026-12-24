@@ -9,7 +9,7 @@ import {
 import { getActiveClinicContext } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
-  title: "Staff",
+  title: "Tim & Peran",
 };
 
 export default async function DashboardStaffPage() {
@@ -27,8 +27,8 @@ export default async function DashboardStaffPage() {
   return (
     <>
       <PageHeader
-        title="Staff & Roles"
-        description="Invite clinic team members and manage role assignments."
+        title="Tim & Peran Klinik"
+        description="Undang anggota tim baru dan atur peran akses di klinik Anda."
       />
       <StaffManager
         staff={staff}

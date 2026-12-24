@@ -31,10 +31,10 @@ export function ShareBookingCard({ clinicSlug }: ShareBookingCardProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Public Booking Link</CardTitle>
+        <CardTitle>Tautan Booking Publik</CardTitle>
         <CardDescription>
-          Share this URL in your Instagram bio, Google Maps profile, or WhatsApp auto-reply so
-          patients can book online directly.
+          Bagikan tautan ini di bio Instagram, Google Maps, atau pesan otomatis WhatsApp agar
+          pasien dapat langsung menjadwalkan kunjungan.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -46,19 +46,19 @@ export function ShareBookingCard({ clinicSlug }: ShareBookingCardProps) {
             {copied ? (
               <>
                 <Check className="h-4 w-4" />
-                <span>Copied</span>
+                <span>Tersalin</span>
               </>
             ) : (
               <>
                 <Copy className="h-4 w-4" />
-                <span>Copy link</span>
+                <span>Salin Tautan</span>
               </>
             )}
           </Button>
           <Button asChild size="sm">
             <Link href={publicPath} target="_blank" rel="noopener noreferrer">
               <ExternalLink className="h-4 w-4" />
-              <span>Open page</span>
+              <span>Buka Halaman</span>
             </Link>
           </Button>
         </div>

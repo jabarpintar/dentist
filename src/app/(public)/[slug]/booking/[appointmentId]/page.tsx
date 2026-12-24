@@ -25,7 +25,7 @@ import {
 } from "@/lib/utils/date";
 
 export const metadata: Metadata = {
-  title: "Booking Confirmation",
+  title: "Konfirmasi Janji Temu",
 };
 
 export default async function PublicBookingConfirmationPage({
@@ -60,50 +60,53 @@ export default async function PublicBookingConfirmationPage({
     <Card className="mx-auto max-w-2xl">
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle>Booking Received</CardTitle>
+          <CardTitle>Janji Temu Diterima</CardTitle>
           <Badge variant="secondary">{APPOINTMENT_STATUS_LABELS[confirmation.status]}</Badge>
         </div>
         <CardDescription>
-          Keep this confirmation page link for your records. Reference ID:{" "}
+          Simpan tautan halaman ini untuk melihat detail, mengubah jadwal, atau membatalkan
+          kunjungan. Kode referensi:{" "}
           <span className="font-mono text-xs">{confirmation.appointment_id}</span>
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
         <dl className="grid gap-3 sm:grid-cols-2">
           <div>
-            <dt className="text-muted-foreground">Patient</dt>
+            <dt className="text-muted-foreground">Nama Pasien</dt>
             <dd className="font-medium text-foreground">{confirmation.patient_name}</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">Doctor</dt>
+            <dt className="text-muted-foreground">Dokter</dt>
             <dd className="font-medium text-foreground">{confirmation.doctor_name}</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">Service</dt>
+            <dt className="text-muted-foreground">Layanan</dt>
             <dd className="font-medium text-foreground">
-              {confirmation.service_name} ({confirmation.duration_minutes} min)
+              {confirmation.service_name} ({confirmation.duration_minutes} menit)
             </dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">Date &amp; Time ({confirmation.clinic_timezone})</dt>
+            <dt className="text-muted-foreground">
+              Tanggal &amp; Waktu ({confirmation.clinic_timezone})
+            </dt>
             <dd className="font-medium text-foreground">
               {formatDateTimeInTimezone(confirmation.starts_at, confirmation.clinic_timezone)} –{" "}
               {formatTimeInTimezone(confirmation.ends_at, confirmation.clinic_timezone)}
             </dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">Clinic</dt>
+            <dt className="text-muted-foreground">Klinik</dt>
             <dd className="font-medium text-foreground">{confirmation.clinic_name}</dd>
           </div>
           {confirmation.clinic_address ? (
             <div>
-              <dt className="text-muted-foreground">Address</dt>
+              <dt className="text-muted-foreground">Alamat</dt>
               <dd className="font-medium text-foreground">{confirmation.clinic_address}</dd>
             </div>
           ) : null}
           {confirmation.clinic_phone ? (
             <div>
-              <dt className="text-muted-foreground">Clinic Phone</dt>
+              <dt className="text-muted-foreground">Telepon Klinik</dt>
               <dd className="font-medium text-foreground">{confirmation.clinic_phone}</dd>
             </div>
           ) : null}
@@ -128,10 +131,10 @@ export default async function PublicBookingConfirmationPage({
       </CardContent>
       <CardFooter className="flex flex-wrap justify-between gap-2">
         <Button asChild variant="outline" size="sm">
-          <Link href={`/${confirmation.clinic_slug}`}>Back to clinic page</Link>
+          <Link href={`/${confirmation.clinic_slug}`}>Kembali ke Halaman Klinik</Link>
         </Button>
         <Button asChild size="sm">
-          <Link href={`/${confirmation.clinic_slug}/book`}>Book another appointment</Link>
+          <Link href={`/${confirmation.clinic_slug}/book`}>Buat Janji Lainnya</Link>
         </Button>
       </CardFooter>
     </Card>

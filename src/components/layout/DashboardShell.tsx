@@ -38,7 +38,7 @@ export function DashboardShell({ context, children }: DashboardShellProps) {
             <form action={signOutAction}>
               <Button type="submit" variant="outline" size="sm" className="w-full justify-start">
                 <LogOut className="h-4 w-4" />
-                <span>Sign out</span>
+                <span>Keluar</span>
               </Button>
             </form>
           </div>

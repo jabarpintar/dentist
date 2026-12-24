@@ -14,39 +14,39 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 const FEATURES = [
   {
     icon: Building2,
-    title: "Isolated Clinic Workspaces",
+    title: "Workspace Klinik Terisolasi",
     description:
-      "Each clinic runs in its own tenant-isolated workspace backed by PostgreSQL Row Level Security.",
+      "Setiap klinik memiliki ruang kerja tersendiri yang aman dengan isolasi data tingkat database.",
   },
   {
     icon: Globe,
-    title: "Dedicated Public Booking URL",
+    title: "Halaman Booking Khusus Klinik Anda",
     description:
-      "Share your custom /{slug} page so patients can pick a service, dentist, and open slot without creating an account.",
+      "Bagikan link /{slug} di bio Instagram, Google Maps, atau WhatsApp agar pasien bisa booking langsung tanpa ribet.",
   },
   {
     icon: CalendarClock,
-    title: "Flexible Doctor Schedules",
+    title: "Jadwal Dokter Fleksibel",
     description:
-      "Configure multiple weekly working blocks per doctor plus date-specific days off or custom holiday hours.",
+      "Atur beberapa sesi praktik per hari, hari libur khusus, hingga jeda sterilisasi kursi antar pasien.",
   },
   {
     icon: CalendarCheck2,
-    title: "Double-Booking Prevention",
+    title: "Bebas Bentrok Jadwal",
     description:
-      "Real-time slot computation respects clinic timezone, service duration, and database-level overlap locks.",
+      "Slot tersedia dihitung real-time sesuai zona waktu klinik dan durasi layanan dengan proteksi anti-double booking.",
   },
   {
     icon: BriefcaseMedical,
-    title: "Doctors & Dental Services",
+    title: "Manajemen Dokter & Layanan",
     description:
-      "Manage active dentist profiles, treatment durations, optional informational pricing, and doctor-service pairings.",
+      "Kelola profil dokter gigi, durasi tindakan, estimasi biaya, serta layanan yang ditangani masing-masing dokter.",
   },
   {
     icon: ShieldCheck,
-    title: "Role-Based Clinic Access",
+    title: "Akses Berbasis Peran Tim",
     description:
-      "Scoped permissions for Clinic Admins, Doctors, and Receptionists across appointments, patients, and settings.",
+      "Dashboard dan hak akses terpisah untuk Admin Klinik, Dokter, dan Resepsionis agar operasional lebih rapi.",
   },
 ] as const;
 
@@ -60,10 +60,10 @@ export default function MarketingHomePage() {
           </Link>
           <div className="flex items-center gap-2">
             <Button asChild variant="ghost" size="sm">
-              <Link href="/login">Staff sign in</Link>
+              <Link href="/login">Masuk Staf</Link>
             </Button>
             <Button asChild size="sm">
-              <Link href="/signup">Create clinic</Link>
+              <Link href="/signup">Daftarkan Klinik</Link>
             </Button>
           </div>
         </div>
@@ -72,21 +72,21 @@ export default function MarketingHomePage() {
       <main className="mx-auto max-w-6xl px-6">
         <section className="py-16 sm:py-24">
           <div className="max-w-3xl space-y-6">
-            <Badge variant="secondary">Multi-Tenant Dental Booking Platform</Badge>
+            <Badge variant="secondary">Platform Booking &amp; Jadwal Klinik Gigi</Badge>
             <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-              Online booking and schedule management built for dental clinics.
+              Booking online dan atur jadwal dokter gigi jadi jauh lebih rapi.
             </h1>
             <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Launch an isolated workspace for your clinic team to manage doctors, services,
-              weekly schedules, and appointments—paired with a clean public booking page at your
-              clinic slug.
+              Siapkan workspace khusus untuk tim klinik Anda—mulai dari jadwal dokter, daftar
+              layanan, antrean harian, hingga halaman booking publik yang nyaman diakses pasien
+              dari ponsel.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Button asChild size="lg">
-                <Link href="/signup">Create Clinic Workspace</Link>
+                <Link href="/signup">Buat Workspace Klinik</Link>
               </Button>
               <Button asChild variant="outline" size="lg">
-                <Link href="/login">Staff Sign In</Link>
+                <Link href="/login">Masuk ke Dashboard</Link>
               </Button>
             </div>
           </div>
@@ -94,9 +94,11 @@ export default function MarketingHomePage() {
 
         <section className="border-t border-border py-16">
           <div className="mb-10 max-w-2xl space-y-2">
-            <h2 className="text-2xl font-semibold tracking-tight">Everything your clinic needs</h2>
+            <h2 className="text-2xl font-semibold tracking-tight">
+              Semua yang dibutuhkan operasional klinik gigi
+            </h2>
             <p className="text-sm text-muted-foreground">
-              Focused on fast scheduling, clear role boundaries, and conflict-free patient bookings.
+              Dirancang agar pasien mudah menjadwalkan kunjungan dan resepsionis bekerja lebih cepat.
             </p>
           </div>
 
@@ -125,13 +127,13 @@ export default function MarketingHomePage() {
 
       <footer className="border-t border-border py-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 text-xs text-muted-foreground">
-          <span>dentist · Dental Clinic Booking &amp; Scheduling</span>
+          <span>dentist · Sistem Booking &amp; Jadwal Klinik Gigi</span>
           <div className="flex items-center gap-4">
             <Link href="/login" className="hover:text-foreground">
-              Sign in
+              Masuk Staf
             </Link>
             <Link href="/signup" className="hover:text-foreground">
-              Get started
+              Daftar Klinik
             </Link>
           </div>
         </div>

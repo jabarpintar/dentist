@@ -17,9 +17,9 @@ export async function generateMetadata({
   const { slug } = await params;
   const clinic = await getPublicClinicBySlug(slug);
   if (!clinic) {
-    return { title: "Clinic Not Found" };
+    return { title: "Klinik Tidak Ditemukan" };
   }
-  const description = clinic.description ?? `Book a dental appointment at ${clinic.name}.`;
+  const description = clinic.description ?? `Jadwalkan kunjungan dokter gigi di ${clinic.name}.`;
   const logoUrl = getClinicAssetPublicUrl(clinic.logo_path);
 
   return {
@@ -81,15 +81,15 @@ export default async function PublicClinicHomePage({
             </div>
           </div>
           <Button asChild>
-            <Link href={`/${clinic.slug}/book`}>Book an appointment</Link>
+            <Link href={`/${clinic.slug}/book`}>Jadwalkan Kunjungan</Link>
           </Button>
         </div>
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold tracking-tight">Services</h2>
+        <h2 className="text-lg font-semibold tracking-tight">Layanan Perawatan</h2>
         {catalog.services.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No services listed yet.</p>
+          <p className="text-sm text-muted-foreground">Belum ada layanan yang tersedia saat ini.</p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             {catalog.services.map((service) => {
@@ -102,11 +102,11 @@ export default async function PublicClinicHomePage({
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between gap-2">
                       <CardTitle className="text-base">{service.name}</CardTitle>
-                      <Badge variant="outline">{service.duration_minutes} min</Badge>
+                      <Badge variant="outline">{service.duration_minutes} menit</Badge>
                     </div>
                     {price ? (
                       <CardDescription className="font-medium text-foreground">
-                        {price}
+                        Estimasi {price}
                       </CardDescription>
                     ) : null}
                   </CardHeader>
@@ -117,7 +117,7 @@ export default async function PublicClinicHomePage({
                     <div>
                       <Button asChild size="sm" variant="outline">
                         <Link href={`/${clinic.slug}/book?service=${service.id}`}>
-                          Book this service
+                          Pilih Layanan Ini
                         </Link>
                       </Button>
                     </div>
@@ -130,9 +130,9 @@ export default async function PublicClinicHomePage({
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold tracking-tight">Doctors</h2>
+        <h2 className="text-lg font-semibold tracking-tight">Tim Dokter Kami</h2>
         {catalog.doctors.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No doctors listed yet.</p>
+          <p className="text-sm text-muted-foreground">Belum ada dokter yang tersedia saat ini.</p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             {catalog.doctors.map((doctor) => (
@@ -147,7 +147,7 @@ export default async function PublicClinicHomePage({
                   ) : null}
                   <Button asChild size="sm" variant="outline">
                     <Link href={`/${clinic.slug}/book?doctor=${doctor.id}`}>
-                      Book with {doctor.full_name}
+                      Jadwalkan dengan {doctor.full_name}
                     </Link>
                   </Button>
                 </CardContent>

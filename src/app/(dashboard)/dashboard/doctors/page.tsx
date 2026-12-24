@@ -10,7 +10,7 @@ import { listClinicServices } from "@/features/services/queries/service-queries"
 import { getActiveClinicContext } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
-  title: "Doctors",
+  title: "Dokter",
 };
 
 export default async function DashboardDoctorsPage() {
@@ -28,8 +28,8 @@ export default async function DashboardDoctorsPage() {
   return (
     <>
       <PageHeader
-        title="Doctors"
-        description="Manage dentist profiles, active booking visibility, and assigned services."
+        title="Tim Dokter"
+        description="Kelola profil dokter gigi, status tampil di halaman publik, dan layanan yang ditangani."
       />
       <DoctorsManager
         doctors={doctors}

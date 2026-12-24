@@ -6,7 +6,7 @@ import { listClinicServices } from "@/features/services/queries/service-queries"
 import { getActiveClinicContext } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
-  title: "Services",
+  title: "Layanan",
 };
 
 export default async function DashboardServicesPage() {
@@ -20,8 +20,8 @@ export default async function DashboardServicesPage() {
   return (
     <>
       <PageHeader
-        title="Services"
-        description="Manage bookable dental treatments, appointment durations, and informational pricing."
+        title="Layanan Perawatan"
+        description="Kelola daftar tindakan gigi, durasi janji temu, dan estimasi biaya."
       />
       <ServicesManager services={services} canManage={context.role === "clinic_admin"} />
     </>

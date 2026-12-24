@@ -30,14 +30,14 @@ interface NavItem {
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
-  { href: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
-  { href: "/dashboard/appointments", label: "Appointments", icon: CalendarCheck2 },
-  { href: "/dashboard/patients", label: "Patients", icon: Users },
-  { href: "/dashboard/doctors", label: "Doctors", icon: Stethoscope },
-  { href: "/dashboard/services", label: "Services", icon: BriefcaseMedical },
-  { href: "/dashboard/schedules", label: "Schedules", icon: CalendarClock },
-  { href: "/dashboard/staff", label: "Staff", icon: UserCog },
-  { href: "/dashboard/settings", label: "Settings", icon: Settings, adminOnly: true },
+  { href: "/dashboard", label: "Ringkasan", icon: LayoutDashboard, exact: true },
+  { href: "/dashboard/appointments", label: "Janji Temu", icon: CalendarCheck2 },
+  { href: "/dashboard/patients", label: "Pasien", icon: Users },
+  { href: "/dashboard/doctors", label: "Dokter", icon: Stethoscope },
+  { href: "/dashboard/services", label: "Layanan", icon: BriefcaseMedical },
+  { href: "/dashboard/schedules", label: "Jadwal Praktik", icon: CalendarClock },
+  { href: "/dashboard/staff", label: "Tim & Peran", icon: UserCog },
+  { href: "/dashboard/settings", label: "Pengaturan Klinik", icon: Settings, adminOnly: true },
 ];
 
 export function DashboardNav({ role, clinicSlug }: DashboardNavProps) {
@@ -78,7 +78,7 @@ export function DashboardNav({ role, clinicSlug }: DashboardNavProps) {
           className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
         >
           <ExternalLink className="h-4 w-4 shrink-0" />
-          <span>Public booking page</span>
+          <span>Halaman Booking Publik</span>
         </Link>
       </div>
     </nav>

@@ -22,16 +22,16 @@ export const SLOT_BLOCKING_STATUSES: readonly AppointmentStatus[] = [
 ] as const;
 
 export const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, string> = {
-  pending: "Pending",
-  confirmed: "Confirmed",
-  checked_in: "Checked In",
-  completed: "Completed",
-  cancelled: "Cancelled",
-  no_show: "No Show",
+  pending: "Menunggu Konfirmasi",
+  confirmed: "Terkonfirmasi",
+  checked_in: "Sudah Check-in",
+  completed: "Selesai",
+  cancelled: "Dibatalkan",
+  no_show: "Tidak Hadir",
 };
 
 export const CLINIC_ROLE_LABELS: Record<ClinicRole, string> = {
-  clinic_admin: "Clinic Admin",
-  doctor: "Doctor",
-  receptionist: "Receptionist",
+  clinic_admin: "Admin Klinik",
+  doctor: "Dokter",
+  receptionist: "Resepsionis",
 };

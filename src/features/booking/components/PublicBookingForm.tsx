@@ -252,8 +252,8 @@ export function PublicBookingForm({
     return (
       <Alert>
         <AlertDescription>
-          Online booking is not available right now because no services are currently assigned to an
-          active doctor.
+          Booking online belum tersedia saat ini karena belum ada layanan yang terhubung dengan
+          dokter aktif.
         </AlertDescription>
       </Alert>
     );
@@ -264,9 +264,10 @@ export function PublicBookingForm({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Book an Appointment</CardTitle>
+        <CardTitle>Jadwalkan Kunjungan</CardTitle>
         <CardDescription>
-          Choose a service, dentist, and open time slot. All times are shown in {clinic.timezone}.
+          Pilih layanan, dokter, dan jam yang paling nyaman untuk Anda. Semua waktu ditampilkan
+          dalam zona waktu {clinic.timezone}.
         </CardDescription>
       </CardHeader>
       <Form {...form}>
@@ -284,7 +285,7 @@ export function PublicBookingForm({
                 name="service_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>1. Service</FormLabel>
+                    <FormLabel>1. Pilih Layanan</FormLabel>
                     <FormControl>
                       <select
                         className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -317,7 +318,7 @@ export function PublicBookingForm({
                 name="doctor_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>2. Doctor</FormLabel>
+                    <FormLabel>2. Pilih Dokter</FormLabel>
                     <FormControl>
                       <select
                         className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -341,7 +342,7 @@ export function PublicBookingForm({
               <div className="space-y-2">
                 <div className="max-w-xs space-y-2">
                   <label htmlFor="booking-date" className="text-sm font-medium">
-                    3. Date
+                    3. Pilih Tanggal
                   </label>
                   <Input
                     id="booking-date"
@@ -355,7 +356,7 @@ export function PublicBookingForm({
 
                 {nextDates.length > 0 ? (
                   <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                    <span className="text-xs text-muted-foreground">Next available:</span>
+                    <span className="text-xs text-muted-foreground">Slot terdekat tersedia:</span>
                     {nextDates.map((item) => (
                       <Button
                         key={item.available_date}
@@ -377,16 +378,17 @@ export function PublicBookingForm({
                 name="starts_at"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>4. Available Time Slots</FormLabel>
+                    <FormLabel>4. Pilih Jam Tersedia</FormLabel>
                     {slotsLoading ? (
-                      <p className="text-sm text-muted-foreground">Loading available slots...</p>
+                      <p className="text-sm text-muted-foreground">Memuat slot yang tersedia...</p>
                     ) : slotsError ? (
                       <Alert variant="destructive">
                         <AlertDescription>{slotsError}</AlertDescription>
                       </Alert>
                     ) : slots.length === 0 ? (
                       <p className="text-sm text-muted-foreground">
-                        No open slots on this date. Please try another date or doctor.
+                        Tidak ada slot kosong di tanggal ini. Silakan pilih tanggal atau dokter
+                        lainnya.
                       </p>
                     ) : (
                       <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
@@ -410,7 +412,7 @@ export function PublicBookingForm({
                     {watchedStartsAt ? (
                       <div className="pt-1">
                         <Badge variant="secondary">
-                          Selected: {selectedDate} at{" "}
+                          Jadwal dipilih: {selectedDate} pukul{" "}
                           {formatTimeInTimezone(watchedStartsAt, clinic.timezone)} ({clinic.timezone})
                         </Badge>
                       </div>
@@ -424,7 +426,7 @@ export function PublicBookingForm({
             <Separator />
 
             <div className="space-y-4">
-              <h3 className="text-sm font-medium text-foreground">5. Your Contact Details</h3>
+              <h3 className="text-sm font-medium text-foreground">5. Data Kontak Pasien</h3>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <FormField
@@ -432,9 +434,9 @@ export function PublicBookingForm({
                   name="patient_name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Full name</FormLabel>
+                      <FormLabel>Nama lengkap</FormLabel>
                       <FormControl>
-                        <Input autoComplete="name" placeholder="Your full name" {...field} />
+                        <Input autoComplete="name" placeholder="Nama lengkap Anda" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -446,12 +448,12 @@ export function PublicBookingForm({
                   name="patient_phone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Phone number</FormLabel>
+                      <FormLabel>Nomor WhatsApp / HP</FormLabel>
                       <FormControl>
                         <Input
                           type="tel"
                           autoComplete="tel"
-                          placeholder="+62812..."
+                          placeholder="0812..."
                           {...field}
                         />
                       </FormControl>
@@ -466,12 +468,12 @@ export function PublicBookingForm({
                 name="patient_email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email (optional)</FormLabel>
+                    <FormLabel>Email (opsional)</FormLabel>
                     <FormControl>
                       <Input
                         type="email"
                         autoComplete="email"
-                        placeholder="you@example.com"
+                        placeholder="nama@email.com"
                         {...field}
                       />
                     </FormControl>
@@ -485,11 +487,11 @@ export function PublicBookingForm({
                 name="patient_notes"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Notes for the clinic (optional)</FormLabel>
+                    <FormLabel>Catatan untuk klinik (opsional)</FormLabel>
                     <FormControl>
                       <Textarea
                         rows={2}
-                        placeholder="Any scheduling preferences or questions (do not include sensitive medical history)."
+                        placeholder="Contoh: keluhan ringan atau preferensi kunjungan."
                         {...field}
                       />
                     </FormControl>
@@ -501,7 +503,7 @@ export function PublicBookingForm({
           </CardContent>
           <CardFooter className="justify-end">
             <Button type="submit" disabled={isSubmitting || !watchedStartsAt}>
-              {isSubmitting ? "Submitting booking..." : "Confirm booking"}
+              {isSubmitting ? "Mengirim jadwal..." : "Konfirmasi Janji Temu"}
             </Button>
           </CardFooter>
         </form>

@@ -151,7 +151,7 @@ export function BookingConfirmationActions({
       }
 
       setConfirmingCancel(false);
-      setStatusMessage("Your booking has been cancelled.");
+      setStatusMessage("Janji temu Anda berhasil dibatalkan.");
       router.refresh();
     });
   }
@@ -178,7 +178,7 @@ export function BookingConfirmationActions({
 
       setShowReschedule(false);
       setSelectedSlot("");
-      setStatusMessage("Your appointment has been rescheduled.");
+      setStatusMessage("Jadwal janji temu Anda berhasil diperbarui.");
       router.refresh();
     });
   }
@@ -203,13 +203,13 @@ export function BookingConfirmationActions({
             <Button asChild variant="outline" size="sm">
               <a href={googleCalendarUrl} target="_blank" rel="noopener noreferrer">
                 <CalendarPlus className="h-4 w-4" />
-                <span>Add to Google Calendar</span>
+                <span>Simpan ke Google Calendar</span>
               </a>
             </Button>
 
             <Button type="button" variant="outline" size="sm" onClick={handleDownloadIcs}>
               <Download className="h-4 w-4" />
-              <span>Download .ics</span>
+              <span>Unduh .ics</span>
             </Button>
           </>
         ) : null}
@@ -226,7 +226,7 @@ export function BookingConfirmationActions({
             disabled={isPending}
           >
             <CalendarClock className="h-4 w-4" />
-            <span>{showReschedule ? "Close reschedule" : "Reschedule"}</span>
+            <span>{showReschedule ? "Tutup Ubah Jadwal" : "Ubah Jadwal"}</span>
           </Button>
         ) : null}
 
@@ -243,7 +243,7 @@ export function BookingConfirmationActions({
             disabled={isPending}
           >
             <XCircle className="h-4 w-4" />
-            <span>Cancel booking</span>
+            <span>Batalkan Janji Temu</span>
           </Button>
         ) : null}
       </div>
@@ -251,7 +251,7 @@ export function BookingConfirmationActions({
       {canModify && showReschedule && rescheduleConfig ? (
         <div className="space-y-3 rounded-md border border-border bg-muted/30 p-4 text-xs">
           <p className="font-medium text-foreground">
-            Choose a new date and time ({clinicTimezone})
+            Pilih tanggal dan jam baru ({clinicTimezone})
           </p>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -278,9 +278,9 @@ export function BookingConfirmationActions({
           </div>
 
           {slotsLoading ? (
-            <p className="text-muted-foreground">Loading open slots...</p>
+            <p className="text-muted-foreground">Memuat slot yang tersedia...</p>
           ) : slots.length === 0 ? (
-            <p className="text-muted-foreground">No open slots on this date.</p>
+            <p className="text-muted-foreground">Tidak ada slot kosong di tanggal ini.</p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {slots.map((slot) => (
@@ -306,7 +306,7 @@ export function BookingConfirmationActions({
               onClick={() => setShowReschedule(false)}
               disabled={isPending}
             >
-              Cancel
+              Batal
             </Button>
             <Button
               type="button"
@@ -314,7 +314,7 @@ export function BookingConfirmationActions({
               onClick={handleConfirmReschedule}
               disabled={isPending || !selectedSlot}
             >
-              {isPending ? "Saving..." : "Confirm new time"}
+              {isPending ? "Menyimpan..." : "Simpan Jadwal Baru"}
             </Button>
           </div>
         </div>
@@ -323,7 +323,8 @@ export function BookingConfirmationActions({
       {canModify && confirmingCancel ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-xs">
           <span className="text-foreground">
-            Are you sure you want to cancel this appointment? This releases your time slot.
+            Yakin ingin membatalkan janji temu ini? Slot waktu Anda akan dibuka kembali untuk pasien
+            lain.
           </span>
           <div className="flex items-center gap-2">
             <Button
@@ -333,7 +334,7 @@ export function BookingConfirmationActions({
               onClick={() => setConfirmingCancel(false)}
               disabled={isPending}
             >
-              Keep booking
+              Tetap Jadwalkan
             </Button>
             <Button
               type="button"
@@ -342,7 +343,7 @@ export function BookingConfirmationActions({
               onClick={handleCancelBooking}
               disabled={isPending}
             >
-              {isPending ? "Cancelling..." : "Yes, cancel"}
+              {isPending ? "Membatalkan..." : "Ya, Batalkan"}
             </Button>
           </div>
         </div>

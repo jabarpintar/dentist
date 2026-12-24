@@ -10,7 +10,7 @@ import { getActiveClinicContext } from "@/lib/auth/session";
 import { getClinicAssetPublicUrl } from "@/lib/supabase/storage";
 
 export const metadata: Metadata = {
-  title: "Clinic Settings",
+  title: "Pengaturan Klinik",
 };
 
 export default async function DashboardSettingsPage() {
@@ -23,13 +23,13 @@ export default async function DashboardSettingsPage() {
     return (
       <>
         <PageHeader
-          title="Clinic Settings"
-          description="Only clinic administrators can update clinic profile and booking rules."
+          title="Pengaturan Klinik"
+          description="Hanya Admin Klinik yang dapat mengubah profil dan aturan booking klinik."
         />
         <Alert variant="destructive">
           <AlertDescription>
-            You do not have permission to manage clinic settings. Contact a clinic administrator if
-            changes are needed.
+            Anda belum memiliki izin untuk mengelola pengaturan klinik. Hubungi Admin Klinik jika
+            ada perubahan yang diperlukan.
           </AlertDescription>
         </Alert>
       </>
@@ -46,8 +46,8 @@ export default async function DashboardSettingsPage() {
   return (
     <>
       <PageHeader
-        title="Clinic Settings"
-        description="Configure your public clinic identity, contact details, and booking window rules."
+        title="Pengaturan Klinik"
+        description="Kelola identitas klinik publik, info kontak, logo, dan aturan jendela booking."
       />
       <ShareBookingCard clinicSlug={clinic.slug} />
       <ClinicLogoCard clinicName={clinic.name} logoUrl={logoUrl} />

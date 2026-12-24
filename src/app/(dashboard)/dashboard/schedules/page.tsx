@@ -6,7 +6,7 @@ import { getClinicScheduleData } from "@/features/schedules/queries/schedule-que
 import { getActiveClinicContext } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
-  title: "Schedules",
+  title: "Jadwal Praktik",
 };
 
 export default async function DashboardSchedulesPage() {
@@ -20,8 +20,8 @@ export default async function DashboardSchedulesPage() {
   return (
     <>
       <PageHeader
-        title="Doctor Schedules"
-        description="Manage recurring weekly working hours and date-specific schedule overrides."
+        title="Jadwal Praktik Dokter"
+        description="Atur jam praktik mingguan rutin serta hari libur atau jam khusus pada tanggal tertentu."
       />
       <SchedulesManager
         doctors={scheduleData.doctors}
