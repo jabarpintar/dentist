@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { CrmWorkspace } from "@/features/crm/components/CrmWorkspace";
 import { getClinicCrmData } from "@/features/crm/queries/crm-queries";
+import { canAccessDashboardRoute } from "@/lib/auth/rbac";
 import { getActiveClinicContext } from "@/lib/auth/session";
 import { getTodayIsoInTimezone } from "@/lib/utils/date";
 
@@ -14,6 +15,9 @@ export default async function DashboardCrmPage() {
   const context = await getActiveClinicContext();
   if (!context) {
     redirect("/onboarding");
+  }
+  if (!canAccessDashboardRoute(context.role, "/dashboard/crm")) {
+    redirect("/dashboard");
   }
 
   const data = await getClinicCrmData(context.clinicId);

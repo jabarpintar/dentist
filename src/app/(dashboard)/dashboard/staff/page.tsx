@@ -6,6 +6,7 @@ import {
   listClinicStaff,
   listPendingStaffInvitations,
 } from "@/features/staff/queries/staff-queries";
+import { canAccessDashboardRoute } from "@/lib/auth/rbac";
 import { getActiveClinicContext } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
@@ -16,6 +17,9 @@ export default async function DashboardStaffPage() {
   const context = await getActiveClinicContext();
   if (!context) {
     redirect("/onboarding");
+  }
+  if (!canAccessDashboardRoute(context.role, "/dashboard/staff")) {
+    redirect("/dashboard");
   }
 
   const canManage = context.role === "clinic_admin";

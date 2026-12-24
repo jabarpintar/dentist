@@ -7,6 +7,7 @@ import {
   listLinkableClinicMembers,
 } from "@/features/doctors/queries/doctor-queries";
 import { listClinicServices } from "@/features/services/queries/service-queries";
+import { canAccessDashboardRoute } from "@/lib/auth/rbac";
 import { getActiveClinicContext } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
@@ -17,6 +18,9 @@ export default async function DashboardDoctorsPage() {
   const context = await getActiveClinicContext();
   if (!context) {
     redirect("/onboarding");
+  }
+  if (!canAccessDashboardRoute(context.role, "/dashboard/doctors")) {
+    redirect("/dashboard");
   }
 
   const [doctors, services, members] = await Promise.all([

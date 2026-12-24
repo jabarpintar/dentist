@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { BillingWorkspace } from "@/features/billing/components/BillingWorkspace";
 import { getClinicBillingData } from "@/features/billing/queries/billing-queries";
+import { canAccessDashboardRoute } from "@/lib/auth/rbac";
 import { getActiveClinicContext } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
@@ -13,6 +14,9 @@ export default async function DashboardBillingPage() {
   const context = await getActiveClinicContext();
   if (!context) {
     redirect("/onboarding");
+  }
+  if (!canAccessDashboardRoute(context.role, "/dashboard/billing")) {
+    redirect("/dashboard");
   }
 
   const data = await getClinicBillingData(context.clinicId);
