@@ -7,6 +7,7 @@ export const RESERVED_SLUGS = [
   "reset-password",
   "onboarding",
   "invite",
+  "portal",
   "callback",
   "dashboard",
   "admin",

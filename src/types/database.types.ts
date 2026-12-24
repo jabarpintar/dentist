@@ -426,6 +426,7 @@ export interface Database {
         Row: {
           id: string;
           clinic_id: string;
+          user_id: string | null;
           full_name: string;
           phone: string;
           normalized_phone: string;
@@ -436,6 +437,7 @@ export interface Database {
         Insert: {
           id?: string;
           clinic_id: string;
+          user_id?: string | null;
           full_name: string;
           phone: string;
           normalized_phone?: string;
@@ -446,6 +448,7 @@ export interface Database {
         Update: {
           id?: string;
           clinic_id?: string;
+          user_id?: string | null;
           full_name?: string;
           phone?: string;
           normalized_phone?: string;
@@ -664,6 +667,25 @@ export interface Database {
           clinic_id: string;
           clinic_slug: string;
           role: ClinicRole;
+        }[];
+      };
+      get_my_patient_appointments: {
+        Args: Record<string, never>;
+        Returns: {
+          appointment_id: string;
+          booking_token: string;
+          clinic_name: string;
+          clinic_slug: string;
+          clinic_timezone: string;
+          clinic_address: string | null;
+          clinic_phone: string | null;
+          doctor_name: string;
+          service_name: string;
+          duration_minutes: number;
+          patient_name: string;
+          starts_at: string;
+          ends_at: string;
+          status: AppointmentStatus;
         }[];
       };
       create_public_booking: {

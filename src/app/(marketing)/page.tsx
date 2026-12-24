@@ -60,6 +60,9 @@ export default function MarketingHomePage() {
           </Link>
           <div className="flex items-center gap-2">
             <Button asChild variant="ghost" size="sm">
+              <Link href="/portal">Portal Pasien</Link>
+            </Button>
+            <Button asChild variant="ghost" size="sm">
               <Link href="/login">Masuk Staf</Link>
             </Button>
             <Button asChild size="sm">

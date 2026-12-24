@@ -48,8 +48,14 @@ export default async function PublicClinicLayout({
           </div>
           <div className="flex items-center gap-3 text-sm">
             {clinic.phone ? (
-              <span className="text-muted-foreground">{clinic.phone}</span>
+              <span className="hidden text-muted-foreground sm:inline">{clinic.phone}</span>
             ) : null}
+            <Link
+              href="/portal"
+              className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Portal Pasien
+            </Link>
             <Link
               href={`/${clinic.slug}/book`}
               className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"

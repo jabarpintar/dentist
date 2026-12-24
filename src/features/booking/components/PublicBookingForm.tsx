@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -27,6 +28,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
+import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
 import {
   createPublicBookingAction,
   getAvailableSlotsAction,
@@ -53,6 +55,10 @@ interface PublicBookingFormProps {
   minDate: string;
   initialServiceId?: string;
   initialDoctorId?: string;
+  signedInPatient?: {
+    email: string;
+    fullName: string;
+  } | null;
 }
 
 const BOOKING_FIELDS = new Set<keyof CreatePublicBookingInput>([
@@ -72,6 +78,7 @@ export function PublicBookingForm({
   minDate,
   initialServiceId,
   initialDoctorId,
+  signedInPatient,
 }: PublicBookingFormProps) {
   const router = useRouter();
   const maxDate = React.useMemo(
@@ -134,9 +141,9 @@ export function PublicBookingForm({
       service_id: defaultServiceId,
       doctor_id: defaultDoctorId,
       starts_at: "",
-      patient_name: "",
+      patient_name: signedInPatient?.fullName ?? "",
       patient_phone: "",
-      patient_email: "",
+      patient_email: signedInPatient?.email ?? "",
       patient_notes: "",
     },
   });
@@ -278,6 +285,35 @@ export function PublicBookingForm({
                 <AlertDescription>{formError}</AlertDescription>
               </Alert>
             ) : null}
+
+            {signedInPatient ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-muted/30 px-4 py-3 text-xs">
+                <span className="text-muted-foreground">
+                  Masuk sebagai{" "}
+                  <strong className="text-foreground">{signedInPatient.email}</strong>. Riwayat
+                  janji temu akan otomatis tersimpan di Portal Pasien Anda.
+                </span>
+                <Button asChild variant="link" size="sm" className="h-auto p-0 text-xs">
+                  <Link href="/portal">Buka Portal Pasien</Link>
+                </Button>
+              </div>
+            ) : (
+              <div className="flex flex-col justify-between gap-3 rounded-md border border-border bg-muted/20 p-4 sm:flex-row sm:items-center">
+                <div className="space-y-0.5 text-xs">
+                  <p className="font-medium text-foreground">
+                    Ingin riwayat kunjungan tersimpan otomatis? (Opsional)
+                  </p>
+                  <p className="text-muted-foreground">
+                    Masuk cepat dengan Gmail atau langsung lanjutkan booking tanpa login di bawah.
+                  </p>
+                </div>
+                <GoogleSignInButton
+                  nextPath={`/${clinic.slug}/book`}
+                  label="Masuk dengan Gmail"
+                  className="shrink-0"
+                />
+              </div>
+            )}
 
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField
