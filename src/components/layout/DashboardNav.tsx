@@ -23,6 +23,7 @@ import type { ClinicRole } from "@/types/database.types";
 interface DashboardNavProps {
   role: ClinicRole;
   clinicSlug: string;
+  onNavigate?: () => void;
 }
 
 interface NavItem {
@@ -48,7 +49,7 @@ const NAV_ITEMS: readonly NavItem[] = [
   { href: "/dashboard/profile", label: "Profil Saya", icon: UserCircle },
 ];
 
-export function DashboardNav({ role, clinicSlug }: DashboardNavProps) {
+export function DashboardNav({ role, clinicSlug, onNavigate }: DashboardNavProps) {
   const pathname = usePathname();
 
   const visibleItems = NAV_ITEMS.filter((item) => !item.adminOnly || role === "clinic_admin");
@@ -65,10 +66,11 @@ export function DashboardNav({ role, clinicSlug }: DashboardNavProps) {
           <Link
             key={item.href}
             href={item.href}
+            onClick={onNavigate}
             className={cn(
-              "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+              "flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
               isActive
-                ? "bg-primary text-primary-foreground"
+                ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
             )}
           >

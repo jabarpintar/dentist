@@ -1,6 +1,7 @@
 import type * as React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CalendarCheck2, Sparkles } from "lucide-react";
 import { getClinicAssetPublicUrl } from "@/lib/supabase/storage";
 import { getPublicClinicBySlug } from "@/lib/tenant/resolve-slug";
 
@@ -22,51 +23,51 @@ export default async function PublicClinicLayout({
 
   return (
     <div className="min-h-screen bg-muted/20">
-      <header className="border-b border-border bg-background">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
+      <header className="sticky top-0 z-30 border-b border-border/80 bg-background/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-3.5">
+          <Link href={`/${clinic.slug}`} className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             {logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={logoUrl}
-                alt={`${clinic.name} logo`}
-                className="h-10 w-10 rounded-md border border-border object-cover"
+                alt={`Logo ${clinic.name}`}
+                className="h-9 w-9 shrink-0 rounded-lg border border-border object-cover sm:h-10 sm:w-10"
               />
-            ) : null}
-            <div>
-              <Link
-                href={`/${clinic.slug}`}
-                className="text-lg font-semibold tracking-tight text-foreground hover:underline"
-              >
+            ) : (
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary sm:h-10 sm:w-10">
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+              </span>
+            )}
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold tracking-tight text-foreground sm:text-base">
                 {clinic.name}
-              </Link>
-              <p className="text-xs text-muted-foreground">
+              </p>
+              <p className="truncate text-[11px] text-muted-foreground sm:text-xs">
                 {clinic.address ? `${clinic.address} · ` : ""}
                 {clinic.timezone}
               </p>
             </div>
-          </div>
-          <div className="flex items-center gap-3 text-sm">
-            {clinic.phone ? (
-              <span className="hidden text-muted-foreground sm:inline">{clinic.phone}</span>
-            ) : null}
+          </Link>
+
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <Link
               href="/portal"
-              className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="rounded-md px-2 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:text-sm"
             >
               Portal Pasien
             </Link>
             <Link
               href={`/${clinic.slug}/book`}
-              className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+              className="hidden h-9 items-center justify-center gap-1.5 rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-foreground shadow-xs transition-all hover:bg-primary/90 active:scale-[0.98] sm:inline-flex"
             >
-              Buat Janji
+              <CalendarCheck2 className="h-4 w-4" aria-hidden="true" />
+              <span>Buat Janji</span>
             </Link>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">{children}</main>
+      <main className="mx-auto max-w-4xl px-4 pb-24 pt-6 sm:px-6 sm:pb-12 sm:pt-8">{children}</main>
     </div>
   );
 }
