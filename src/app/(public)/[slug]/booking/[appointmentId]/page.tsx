@@ -131,7 +131,15 @@ export default async function PublicBookingConfirmationPage({
       </CardContent>
       <CardFooter className="flex flex-wrap justify-between gap-2">
         <Button asChild variant="outline" size="sm">
-          <Link href={`/${confirmation.clinic_slug}`}>Kembali ke Halaman Klinik</Link>
+          <Link
+            href={
+              confirmation.clinic_slug === "rehani-dental-boutique"
+                ? "/"
+                : `/${confirmation.clinic_slug}`
+            }
+          >
+            Kembali ke Halaman Klinik
+          </Link>
         </Button>
         <Button asChild size="sm">
           <Link href={`/${confirmation.clinic_slug}/book`}>Buat Janji Lainnya</Link>

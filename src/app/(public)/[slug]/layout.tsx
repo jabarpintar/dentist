@@ -21,12 +21,14 @@ export default async function PublicClinicLayout({
   }
 
   const logoUrl = getClinicAssetPublicUrl(clinic.logo_path);
+  const isRehani = clinic.slug === "rehani-dental-boutique";
+  const homeHref = isRehani ? "/" : `/${clinic.slug}`;
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2]">
-      <header className="sticky top-0 z-30 border-b border-[#E7DFD3]/80 bg-[#FAF7F2]/90 backdrop-blur-md">
+    <div className={`min-h-screen bg-background text-foreground ${isRehani ? "theme-boutique" : ""}`}>
+      <header className="sticky top-0 z-30 border-b border-border/80 bg-background/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-3.5">
-          <Link href={`/${clinic.slug}`} className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <Link href={homeHref} className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             {logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -34,14 +36,14 @@ export default async function PublicClinicLayout({
                 alt={`Logo ${clinic.name}`}
                 className="h-9 w-9 shrink-0 rounded-lg border border-border object-cover sm:h-10 sm:w-10"
               />
-            ) : clinic.slug === "rehani-dental-boutique" ? (
+            ) : isRehani ? (
               <RehaniLogo variant="dark" compact />
             ) : (
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary sm:h-10 sm:w-10">
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
               </span>
             )}
-            {clinic.slug === "rehani-dental-boutique" && !logoUrl ? null : (
+            {isRehani && !logoUrl ? null : (
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold tracking-tight text-foreground sm:text-base">
                   {clinic.name}
@@ -57,15 +59,22 @@ export default async function PublicClinicLayout({
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <Link
               href="/portal"
-              className="rounded-md px-2 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:text-sm"
+              className="rounded-full px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:text-sm"
             >
               Jadwal Saya
             </Link>
             <Link
               href={`/${clinic.slug}/book`}
-              className="hidden h-9 items-center justify-center gap-1.5 rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-foreground shadow-xs transition-all hover:bg-primary/90 active:scale-[0.98] sm:inline-flex"
+              className={
+                isRehani
+                  ? "hidden h-9 items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground shadow-xs transition-all hover:bg-primary/90 active:scale-[0.98] sm:inline-flex"
+                  : "hidden h-9 items-center justify-center gap-1.5 rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-foreground shadow-xs transition-all hover:bg-primary/90 active:scale-[0.98] sm:inline-flex"
+              }
             >
-              <CalendarCheck2 className="h-4 w-4" aria-hidden="true" />
+              <CalendarCheck2
+                className={isRehani ? "h-4 w-4 text-[#DFC180]" : "h-4 w-4"}
+                aria-hidden="true"
+              />
               <span>Buat Janji</span>
             </Link>
           </div>

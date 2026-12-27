@@ -46,12 +46,13 @@ export default async function PublicBookPage({
     : null;
 
   const minDate = getTodayIsoInTimezone(clinic.timezone);
+  const backHref = clinic.slug === "rehani-dental-boutique" ? "/" : `/${clinic.slug}`;
 
   return (
     <div className="space-y-4">
       <div>
         <Button asChild variant="ghost" size="sm">
-          <Link href={`/${clinic.slug}`}>← Kembali ke {clinic.name}</Link>
+          <Link href={backHref}>← Kembali ke {clinic.name}</Link>
         </Button>
       </div>
       <PublicBookingForm

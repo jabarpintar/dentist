@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, MessageCircle, Send, Sparkles, X } from "lucide-react";
+import { ArrowRight, ExternalLink, MessageCircle, Send, Sparkles, X } from "lucide-react";
 import {
   generateRehaniAssistantReply,
   type ConciergeDoctorInfo,
@@ -12,6 +12,7 @@ import {
 interface RehaniConciergeWidgetProps {
   clinicName: string;
   clinicSlug: string;
+  clinicAddress?: string;
   whatsappPhone: string;
   services: ConciergeServiceInfo[];
   doctors: ConciergeDoctorInfo[];
@@ -22,6 +23,10 @@ interface ChatMessage {
   sender: "assistant" | "user";
   text: string;
   action?: {
+    label: string;
+    href: string;
+  };
+  externalAction?: {
     label: string;
     href: string;
   };
@@ -37,6 +42,7 @@ const QUICK_PROMPTS = [
 export function RehaniConciergeWidget({
   clinicName,
   clinicSlug,
+  clinicAddress,
   whatsappPhone,
   services,
   doctors,
@@ -81,6 +87,8 @@ export function RehaniConciergeWidget({
     const reply = generateRehaniAssistantReply(trimmed, {
       clinicName,
       clinicSlug,
+      clinicAddress,
+      clinicPhone: whatsappPhone,
       services,
       doctors,
     });
@@ -93,6 +101,7 @@ export function RehaniConciergeWidget({
         sender: "assistant",
         text: reply.text,
         action: reply.suggestedAction,
+        externalAction: reply.externalAction,
       },
     ]);
     setInputValue("");
@@ -113,12 +122,12 @@ export function RehaniConciergeWidget({
   const waUrl = `https://wa.me/${normalizedPhone}?text=${waPrefill}`;
 
   return (
-    <div className="fixed bottom-20 right-4 z-40 sm:bottom-6 sm:right-6">
+    <div className="fixed bottom-[76px] right-3 z-40 sm:bottom-6 sm:right-6">
       {open ? (
         <div
           role="dialog"
           aria-label="Rehani Concierge 24/7"
-          className="flex h-[500px] max-h-[75vh] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-3xl border border-[#DFD5C5] bg-[#FAF7F2] shadow-2xl"
+          className="flex h-[500px] max-h-[calc(100dvh-10rem)] w-[calc(100vw-1.5rem)] max-w-sm flex-col overflow-hidden rounded-3xl border border-[#DFD5C5] bg-[#FAF7F2] shadow-2xl sm:max-h-[75vh]"
         >
           <div className="flex items-center justify-between gap-3 bg-[#1C1B19] px-5 py-4 text-[#FAF7F2]">
             <div className="flex items-center gap-2.5">
@@ -159,15 +168,30 @@ export function RehaniConciergeWidget({
                   }
                 >
                   <p className="whitespace-pre-line">{msg.text}</p>
-                  {msg.action ? (
-                    <Link
-                      href={msg.action.href}
-                      onClick={() => setOpen(false)}
-                      className="inline-flex items-center gap-1 rounded-full bg-[#FAF7F2] px-3 py-1.5 text-[11px] font-semibold text-[#1C1B19] ring-1 ring-[#DFD5C5] transition-colors hover:bg-[#1C1B19] hover:text-[#FAF7F2]"
-                    >
-                      <span>{msg.action.label}</span>
-                      <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                    </Link>
+                  {msg.action || msg.externalAction ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {msg.action ? (
+                        <Link
+                          href={msg.action.href}
+                          onClick={() => setOpen(false)}
+                          className="inline-flex items-center gap-1 rounded-full bg-[#FAF7F2] px-3 py-1.5 text-[11px] font-semibold text-[#1C1B19] ring-1 ring-[#DFD5C5] transition-colors hover:bg-[#1C1B19] hover:text-[#FAF7F2]"
+                        >
+                          <span>{msg.action.label}</span>
+                          <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                        </Link>
+                      ) : null}
+                      {msg.externalAction ? (
+                        <a
+                          href={msg.externalAction.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold text-[#9B7532] ring-1 ring-[#DFC180] transition-colors hover:bg-[#1C1B19] hover:text-[#DFC180]"
+                        >
+                          <span>{msg.externalAction.label}</span>
+                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        </a>
+                      ) : null}
+                    </div>
                   ) : null}
                 </div>
               </div>
@@ -225,7 +249,7 @@ export function RehaniConciergeWidget({
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Buka Rehani Concierge 24/7"
-          className="group inline-flex h-12 items-center gap-2.5 rounded-full border border-[#DFC180]/45 bg-[#1C1B19] px-4 text-xs font-medium text-[#FAF7F2] shadow-lg transition-all duration-200 hover:bg-[#2A2824] hover:shadow-xl active:scale-[0.98] sm:px-5 sm:text-sm"
+          className="group inline-flex h-11 items-center gap-2 rounded-full border border-[#DFC180]/45 bg-[#1C1B19] px-3.5 text-xs font-medium text-[#FAF7F2] shadow-lg transition-all duration-200 hover:bg-[#2A2824] hover:shadow-xl active:scale-[0.98] sm:h-12 sm:gap-2.5 sm:px-5 sm:text-sm"
         >
           <span className="relative flex h-2.5 w-2.5">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />

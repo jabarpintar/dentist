@@ -23,6 +23,26 @@
   --radius: 0.75rem;
 }
 
+.theme-boutique {
+  --background: 37 44% 97%;
+  --foreground: 40 6% 10%;
+  --card: 0 0% 100%;
+  --card-foreground: 40 6% 10%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 40 6% 10%;
+  --primary: 40 6% 10%;
+  --primary-foreground: 37 44% 97%;
+  --secondary: 36 33% 93%;
+  --secondary-foreground: 40 6% 10%;
+  --muted: 36 33% 93%;
+  --muted-foreground: 35 7% 36%;
+  --accent: 39 51% 92%;
+  --accent-foreground: 39 52% 36%;
+  --border: 35 28% 87%;
+  --input: 35 24% 82%;
+  --ring: 40 50% 54%;
+}
+
 @theme inline {
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));

@@ -15,6 +15,8 @@ export interface ConciergeDoctorInfo {
 export interface ConciergeContext {
   clinicName: string;
   clinicSlug: string;
+  clinicAddress?: string;
+  clinicPhone?: string;
   baseUrl?: string;
   services: ConciergeServiceInfo[];
   doctors: ConciergeDoctorInfo[];
@@ -23,6 +25,10 @@ export interface ConciergeContext {
 export interface ConciergeReply {
   text: string;
   suggestedAction?: {
+    label: string;
+    href: string;
+  };
+  externalAction?: {
     label: string;
     href: string;
   };
@@ -46,10 +52,14 @@ export function generateRehaniAssistantReply(
     ? `${context.baseUrl.replace(/\/$/, "")}/${context.clinicSlug}/book`
     : `/${context.clinicSlug}/book`;
 
+  const clinicPhone = context.clinicPhone ?? "0811-1181-3052";
+  const clinicAddress =
+    context.clinicAddress ??
+    "Jl. Bhayangkara No. 24A, Gunungpuyuh, Kota Sukabumi, Jawa Barat 43123";
+
   if (/(darurat|sakit banget|nyeri hebat|bengkak|urgent|emergency)/.test(msg)) {
     return {
-      text:
-        "Untuk keluhan sakit gigi mendesak atau bengkak, silakan hubungi langsung Admin Resmi kami di 0811-1181-3052 agar tim kami dapat memprioritaskan penanganan Anda, atau cek slot tercepat hari ini secara online.",
+      text: `Untuk keluhan sakit gigi mendesak atau bengkak, silakan hubungi langsung Admin Resmi kami di ${clinicPhone} agar tim kami dapat memprioritaskan penanganan Anda, atau cek slot tercepat hari ini secara online.`,
       suggestedAction: {
         label: "Cek Slot Tercepat Hari Ini",
         href: bookingUrl,
@@ -109,11 +119,14 @@ export function generateRehaniAssistantReply(
 
   if (/(alamat|lokasi|dimana|di mana|maps|rute|sukabumi|bhayangkara)/.test(msg)) {
     return {
-      text:
-        "Lokasi Rehani Dental Boutique:\nJl. Bhayangkara No. 24A, Gunungpuyuh, Kota Sukabumi, Jawa Barat 43123.\nGoogle Maps: https://maps.app.goo.gl/cnibyecztCWs2jS16",
+      text: `Lokasi ${context.clinicName}:\n${clinicAddress}.\nTersedia area parkir nyaman dan ruang tunggu lounge ber-AC.`,
       suggestedAction: {
         label: "Jadwalkan Kunjungan",
         href: bookingUrl,
+      },
+      externalAction: {
+        label: "Buka Google Maps",
+        href: "https://maps.app.goo.gl/cnibyecztCWs2jS16",
       },
     };
   }

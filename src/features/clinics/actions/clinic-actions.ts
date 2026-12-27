@@ -1,9 +1,10 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { ACTIVE_CLINIC_COOKIE, getActiveClinicContext } from "@/lib/auth/session";
+import { getPublicClinicTag } from "@/lib/cache/public-tags";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   CLINIC_ASSETS_BUCKET,
@@ -185,11 +186,14 @@ export async function updateClinicSettingsAction(
     return mapPostgresError(error);
   }
 
+  revalidatePath("/");
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/settings");
   revalidatePath(`/${context.clinicSlug}`);
+  revalidateTag(getPublicClinicTag(context.clinicSlug));
   if (parsed.data.slug !== context.clinicSlug) {
     revalidatePath(`/${parsed.data.slug}`);
+    revalidateTag(getPublicClinicTag(parsed.data.slug));
   }
 
   return {
@@ -258,9 +262,11 @@ export async function uploadClinicLogoAction(
     await supabase.storage.from(CLINIC_ASSETS_BUCKET).remove([previousPath]);
   }
 
+  revalidatePath("/");
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/settings");
   revalidatePath(`/${context.clinicSlug}`);
+  revalidateTag(getPublicClinicTag(context.clinicSlug));
 
   return { ok: true, data: { logoPath: objectPath } };
 }
@@ -295,9 +301,11 @@ export async function removeClinicLogoAction(): Promise<ActionResult> {
     await supabase.storage.from(CLINIC_ASSETS_BUCKET).remove([previousPath]);
   }
 
+  revalidatePath("/");
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/settings");
   revalidatePath(`/${context.clinicSlug}`);
+  revalidateTag(getPublicClinicTag(context.clinicSlug));
 
   return { ok: true, data: undefined };
 }

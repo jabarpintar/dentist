@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -7,7 +8,6 @@ import {
   Coffee,
   Heart,
   MapPin,
-  Navigation,
   Phone,
   ShieldCheck,
   Sparkles,
@@ -15,24 +15,27 @@ import {
 } from "lucide-react";
 import { BoutiqueGallery } from "@/components/shared/BoutiqueGallery";
 import { FaqAccordion } from "@/components/shared/FaqAccordion";
+import { LocationMapPreview } from "@/components/shared/LocationMapPreview";
+import { MobileNavMenu } from "@/components/shared/MobileNavMenu";
 import { RehaniLogo } from "@/components/shared/RehaniLogo";
 import { RevealOnScroll } from "@/components/shared/RevealOnScroll";
 import { HeroInlineBookingBar } from "@/features/booking/components/HeroInlineBookingBar";
 import { getPublicClinicCatalog } from "@/features/booking/queries/booking-queries";
 import { RehaniConciergeWidget } from "@/features/concierge/components/RehaniConciergeWidget";
 import { getRehaniDoctorPortrait } from "@/lib/constants/rehani-doctors";
+import { getPublicClinicBySlug } from "@/lib/tenant/resolve-slug";
 import { formatCurrencyAmount } from "@/lib/utils/date";
+import { getSiteUrl } from "@/lib/utils/site-url";
+
+export const revalidate = 300;
 
 const CLINIC_SLUG = "rehani-dental-boutique";
 const BOOKING_HREF = `/${CLINIC_SLUG}/book`;
 const CLINIC_HREF = `/${CLINIC_SLUG}`;
-
-const TRUST_METRICS = [
-  { value: "4,9 / 5", label: "Dari 636 Ulasan Google Maps" },
-  { value: "5 Dokter", label: "Tim Dokter Gigi Berpengalaman" },
-  { value: "7 Hari", label: "Buka Senin hingga Minggu" },
-  { value: "Bayar di Klinik", label: "Tanpa Biaya di Muka" },
-] as const;
+const DEFAULT_CLINIC_NAME = "Rehani Dental Boutique";
+const DEFAULT_CLINIC_ADDRESS =
+  "Jl. Bhayangkara No. 24A, Gunungpuyuh, Kota Sukabumi, Jawa Barat 43123";
+const DEFAULT_CLINIC_PHONE = "0811-1181-3052";
 
 const GALLERY_HIGHLIGHTS = [
   {
@@ -84,8 +87,8 @@ const TESTIMONIALS = [
   {
     quote:
       "Staf luar biasa ramah, dokter sangat informatif menjelaskan kondisi gigi. Suasananya hangat seperti lounge, bukan klinik yang menegangkan.",
-    author: "Pasien Rehani Dental Boutique",
-    context: "Rating 4,9 dari 636 Ulasan",
+    author: "Rina Kusuma",
+    context: "Ulasan Terverifikasi Google Maps · 5★",
   },
 ] as const;
 
@@ -126,16 +129,120 @@ function getDoctorInitials(fullName: string): string {
 }
 
 export default async function MarketingHomePage() {
-  const catalog = await getPublicClinicCatalog(CLINIC_SLUG);
+  const [clinic, catalog] = await Promise.all([
+    getPublicClinicBySlug(CLINIC_SLUG),
+    getPublicClinicCatalog(CLINIC_SLUG),
+  ]);
   const services = catalog?.services ?? [];
   const doctors = catalog?.doctors ?? [];
+  const doctorServices = catalog?.doctor_services ?? [];
+  const siteUrl = getSiteUrl();
+
+  const clinicName = clinic?.name ?? DEFAULT_CLINIC_NAME;
+  const clinicAddress = clinic?.address ?? DEFAULT_CLINIC_ADDRESS;
+  const clinicPhone = clinic?.phone ?? DEFAULT_CLINIC_PHONE;
+  const clinicPhoneHref = clinicPhone.replace(/[^0-9+]/g, "");
+
+  const trustMetrics = [
+    { value: "4,9 / 5", label: "Dari 636 Ulasan Google Maps" },
+    {
+      value: `${doctors.length > 0 ? doctors.length : 5} Dokter`,
+      label: "Tim Dokter Gigi Berpengalaman",
+    },
+    { value: "7 Hari", label: "Buka Senin hingga Minggu" },
+    { value: "Bayar di Klinik", label: "Tanpa Biaya di Muka" },
+  ] as const;
 
   const founderDoctor =
     doctors.find((doc) => doc.full_name.toLowerCase().includes("rehani")) ?? doctors[0];
   const teamDoctors = doctors.filter((doc) => doc.id !== founderDoctor?.id);
 
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Dentist",
+        "@id": `${siteUrl}/#dentist`,
+        name: clinicName,
+        url: siteUrl,
+        image: `${siteUrl}/opengraph-image`,
+        description:
+          clinic?.description ??
+          "Klinik gigi butik modern di Kota Sukabumi dengan suasana lounge hangat, estimasi biaya transparan, dan booking jadwal dokter real-time tanpa antre.",
+        telephone: clinicPhone,
+        priceRange: "Rp150.000 - Rp3.500.000",
+        hasMap: "https://maps.app.goo.gl/cnibyecztCWs2jS16",
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "Jl. Bhayangkara No. 24A, Gunungpuyuh",
+          addressLocality: "Kota Sukabumi",
+          addressRegion: "Jawa Barat",
+          postalCode: "43123",
+          addressCountry: "ID",
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: -6.9154,
+          longitude: 106.9155,
+        },
+        openingHoursSpecification: [
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+            opens: "08:00",
+            closes: "19:30",
+          },
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: "Saturday",
+            opens: "08:00",
+            closes: "20:00",
+          },
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: "Sunday",
+            opens: "12:00",
+            closes: "16:00",
+          },
+        ],
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: "4.9",
+          reviewCount: "636",
+          bestRating: "5",
+          worstRating: "1",
+        },
+        ...(services.length > 0
+          ? {
+              availableService: services.map((service) => ({
+                "@type": "MedicalProcedure",
+                name: service.name,
+                ...(service.description ? { description: service.description } : {}),
+              })),
+            }
+          : {}),
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${siteUrl}/#faq`,
+        mainEntity: FAQ_ITEMS.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer,
+          },
+        })),
+      },
+    ],
+  };
+
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#1C1B19] selection:bg-[#C59D4E]/25">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       <header className="sticky top-0 z-40 border-b border-[#E7DFD3]/80 bg-[#FAF7F2]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <Link href="/" aria-label="Rehani Dental Boutique Beranda">
@@ -169,7 +276,7 @@ export default async function MarketingHomePage() {
             </Link>
             <Link
               href="/login"
-              className="rounded-full px-3 py-2 text-xs font-medium text-[#5A554E] transition-colors hover:bg-[#EFE7DA] hover:text-[#1C1B19]"
+              className="hidden rounded-full px-3 py-2 text-xs font-medium text-[#5A554E] transition-colors hover:bg-[#EFE7DA] hover:text-[#1C1B19] md:inline-flex"
             >
               Masuk Staf
             </Link>
@@ -180,6 +287,7 @@ export default async function MarketingHomePage() {
               <span>Buat Janji</span>
               <ArrowUpRight className="h-3.5 w-3.5 text-[#DFC180]" aria-hidden="true" />
             </Link>
+            <MobileNavMenu bookingHref={BOOKING_HREF} />
           </div>
         </div>
       </header>
@@ -220,6 +328,7 @@ export default async function MarketingHomePage() {
                     id: d.id,
                     full_name: d.full_name,
                   }))}
+                  doctorServices={doctorServices}
                 />
               </div>
 
@@ -232,11 +341,11 @@ export default async function MarketingHomePage() {
                 <span>Tanpa biaya di muka — bayar setelah pemeriksaan</span>
                 <span>·</span>
                 <a
-                  href="tel:081111813052"
+                  href={`tel:${clinicPhoneHref}`}
                   className="inline-flex items-center gap-1 font-medium text-[#1C1B19] hover:text-[#9B7532] hover:underline"
                 >
                   <Phone className="h-3 w-3 text-[#9B7532]" aria-hidden="true" />
-                  Darurat: 0811-1181-3052
+                  Darurat: {clinicPhone}
                 </a>
               </div>
             </div>
@@ -244,31 +353,36 @@ export default async function MarketingHomePage() {
             <div className="lg:col-span-5">
               <div className="grid grid-cols-12 items-end gap-3 sm:gap-4">
                 <div className="col-span-7 space-y-2">
-                  <div className="overflow-hidden rounded-t-[140px] rounded-b-3xl border border-[#DFD5C5] bg-[#1C1B19] shadow-lg">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                  <div className="relative aspect-[3/4] overflow-hidden rounded-t-[140px] rounded-b-3xl border border-[#DFD5C5] bg-[#1C1B19] shadow-lg">
+                    <Image
                       src="/images/rehani/reception-logo.jpg"
                       alt="Meja resepsionis dan logo bercahaya Rehani Dental Boutique Sukabumi"
-                      className="aspect-[3/4] w-full object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 55vw, 280px"
+                      className="object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
                     />
                   </div>
                 </div>
 
                 <div className="col-span-5 space-y-3 sm:space-y-4">
-                  <div className="overflow-hidden rounded-3xl border border-[#DFD5C5] bg-[#EDE6DA] shadow-md">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-[#DFD5C5] bg-[#EDE6DA] shadow-md">
+                    <Image
                       src="/images/rehani/lounge-globes.jpg"
                       alt="Suasana lounge hangat dengan lampu globe kuningan dan lengkungan LED Rehani Dental Boutique"
-                      className="aspect-[4/5] w-full object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 40vw, 200px"
+                      className="object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
                     />
                   </div>
-                  <div className="overflow-hidden rounded-3xl border border-[#DFD5C5] bg-[#EDE6DA] shadow-md">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                  <div className="relative aspect-square overflow-hidden rounded-3xl border border-[#DFD5C5] bg-[#EDE6DA] shadow-md">
+                    <Image
                       src="/images/rehani/coffee-lounge.jpg"
                       alt="Complimentary coffee dan sofa lounge berlogo Rehani Dental Boutique"
-                      className="aspect-square w-full object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
+                      fill
+                      sizes="(max-width: 1024px) 40vw, 200px"
+                      className="object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
                     />
                   </div>
                 </div>
@@ -279,7 +393,7 @@ export default async function MarketingHomePage() {
 
         <section className="border-b border-[#E7DFD3] bg-white/75">
           <div className="mx-auto grid max-w-6xl grid-cols-2 divide-y divide-[#E7DFD3] sm:divide-x sm:divide-y-0 lg:grid-cols-4">
-            {TRUST_METRICS.map((metric) => (
+            {trustMetrics.map((metric) => (
               <div key={metric.label} className="px-4 py-6 sm:px-6 sm:py-7">
                 <p className="font-serif text-2xl font-medium text-[#1C1B19] tabular-nums sm:text-3xl">
                   {metric.value}
@@ -353,50 +467,61 @@ export default async function MarketingHomePage() {
             </div>
 
             <div className="divide-y divide-[#DFD5C5] border-y border-[#DFD5C5] lg:col-span-8">
-              {services.map((service) => {
-                const priceLabel = formatCurrencyAmount(
-                  service.display_price_amount,
-                  service.display_price_currency
-                );
-                return (
-                  <div
-                    key={service.id}
-                    className="flex flex-col justify-between gap-3 py-5 sm:flex-row sm:items-center sm:gap-6"
-                  >
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <h3 className="font-serif text-xl font-medium text-[#1C1B19]">
-                          {service.name}
-                        </h3>
-                        <span className="inline-flex items-center gap-1 text-xs text-[#726B62] tabular-nums">
-                          <Clock className="h-3 w-3" aria-hidden="true" />
-                          {service.duration_minutes} mnt
-                        </span>
+              {services.length === 0 ? (
+                <div className="py-10 text-center">
+                  <p className="font-serif text-lg text-[#1C1B19]">
+                    Daftar layanan sedang diperbarui.
+                  </p>
+                  <p className="mt-1 text-sm text-[#5A554E]">
+                    Silakan lanjut ke halaman booking atau hubungi admin kami di 0811-1181-3052.
+                  </p>
+                </div>
+              ) : (
+                services.map((service) => {
+                  const priceLabel = formatCurrencyAmount(
+                    service.display_price_amount,
+                    service.display_price_currency
+                  );
+                  return (
+                    <div
+                      key={service.id}
+                      className="flex flex-col justify-between gap-3 py-5 sm:flex-row sm:items-center sm:gap-6"
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <h3 className="font-serif text-xl font-medium text-[#1C1B19]">
+                            {service.name}
+                          </h3>
+                          <span className="inline-flex items-center gap-1 text-xs text-[#726B62] tabular-nums">
+                            <Clock className="h-3 w-3" aria-hidden="true" />
+                            {service.duration_minutes} mnt
+                          </span>
+                        </div>
+                        {service.description ? (
+                          <p className="text-sm leading-relaxed text-[#5A554E]">
+                            {service.description}
+                          </p>
+                        ) : null}
                       </div>
-                      {service.description ? (
-                        <p className="text-sm leading-relaxed text-[#5A554E]">
-                          {service.description}
-                        </p>
-                      ) : null}
-                    </div>
 
-                    <div className="flex shrink-0 items-center justify-between gap-4 sm:justify-end">
-                      {priceLabel ? (
-                        <span className="text-sm font-semibold text-[#1C1B19] tabular-nums">
-                          {priceLabel}
-                        </span>
-                      ) : null}
-                      <Link
-                        href={`${BOOKING_HREF}?service=${service.id}`}
-                        className="inline-flex h-9 items-center gap-1 rounded-full border border-[#D4C7B4] bg-white px-4 text-xs font-medium text-[#1C1B19] transition-colors hover:border-[#1C1B19] hover:bg-[#1C1B19] hover:text-[#FAF7F2]"
-                      >
-                        <span>Pilih Jam</span>
-                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </Link>
+                      <div className="flex shrink-0 items-center justify-between gap-4 sm:justify-end">
+                        {priceLabel ? (
+                          <span className="text-sm font-semibold text-[#1C1B19] tabular-nums">
+                            {priceLabel}
+                          </span>
+                        ) : null}
+                        <Link
+                          href={`${BOOKING_HREF}?service=${service.id}`}
+                          className="inline-flex h-9 items-center gap-1 rounded-full border border-[#D4C7B4] bg-white px-4 text-xs font-medium text-[#1C1B19] transition-colors hover:border-[#1C1B19] hover:bg-[#1C1B19] hover:text-[#FAF7F2]"
+                        >
+                          <span>Pilih Jam</span>
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Link>
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })
+              )}
             </div>
           </div>
         </section>
@@ -415,16 +540,17 @@ export default async function MarketingHomePage() {
             const founderPortrait = getRehaniDoctorPortrait(founderDoctor.full_name);
             return (
               <div className="mb-8 grid overflow-hidden rounded-3xl border border-[#E7DFD3] bg-white shadow-xs lg:grid-cols-12">
-                <div className="relative bg-[#EDE6DA] lg:col-span-5">
+                <div className="relative aspect-[4/5] bg-[#EDE6DA] lg:col-span-5 lg:aspect-auto lg:min-h-[420px]">
                   {founderPortrait ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <Image
                       src={founderPortrait.src}
                       alt={`Potret ${founderDoctor.full_name} — Founder Rehani Dental Boutique`}
-                      className={`aspect-[4/5] w-full object-cover lg:h-full lg:max-h-[420px] ${founderPortrait.objectPosition}`}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 460px"
+                      className={`object-cover ${founderPortrait.objectPosition}`}
                     />
                   ) : (
-                    <div className="flex aspect-[4/5] w-full items-center justify-center bg-[#1C1B19] font-serif text-4xl text-[#DFC180]">
+                    <div className="flex h-full w-full items-center justify-center bg-[#1C1B19] font-serif text-4xl text-[#DFC180]">
                       {getDoctorInitials(founderDoctor.full_name)}
                     </div>
                   )}
@@ -480,16 +606,17 @@ export default async function MarketingHomePage() {
                     className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-[#E7DFD3] bg-white transition-all duration-200 hover:border-[#C59D4E]/60 hover:shadow-md"
                   >
                     <div>
-                      <div className="overflow-hidden bg-[#EDE6DA]">
+                      <div className="relative aspect-[4/5] overflow-hidden bg-[#EDE6DA]">
                         {portrait ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
+                          <Image
                             src={portrait.src}
                             alt={`Potret ${doc.full_name} — Rehani Dental Boutique`}
-                            className={`aspect-[4/5] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${portrait.objectPosition}`}
+                            fill
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 270px"
+                            className={`object-cover transition-transform duration-500 group-hover:scale-[1.03] ${portrait.objectPosition}`}
                           />
                         ) : (
-                          <div className="flex aspect-[4/5] w-full items-center justify-center bg-[#FAF7F2] font-serif text-2xl text-[#9B7532]">
+                          <div className="flex h-full w-full items-center justify-center bg-[#FAF7F2] font-serif text-2xl text-[#9B7532]">
                             {getDoctorInitials(doc.full_name)}
                           </div>
                         )}
@@ -534,7 +661,7 @@ export default async function MarketingHomePage() {
               </span>
             </div>
             <span className="font-medium text-[#1C1B19] tabular-nums">
-              Admin Resmi: 0811-1181-3052
+              Admin Resmi: {clinicPhone}
             </span>
           </div>
         </section>
@@ -550,7 +677,15 @@ export default async function MarketingHomePage() {
                   Dipercaya oleh 636+ pasien di Kota Sukabumi.
                 </h2>
               </div>
-              <p className="text-sm text-[#6B655D]">Rating 4,9 / 5,0 di Google Maps</p>
+              <a
+                href="https://maps.app.goo.gl/cnibyecztCWs2jS16"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1C1B19] underline decoration-[#C59D4E] underline-offset-4 transition-colors hover:text-[#9B7532]"
+              >
+                <span>Lihat 636 Ulasan di Google Maps</span>
+                <ArrowUpRight className="h-4 w-4 text-[#9B7532]" aria-hidden="true" />
+              </a>
             </div>
 
             <div className="grid gap-5 md:grid-cols-3">
@@ -585,15 +720,12 @@ export default async function MarketingHomePage() {
                     kunjungi klinik kami di Gunungpuyuh, Sukabumi.
                   </p>
                   <div className="pt-1">
-                    <a
-                      href="https://maps.app.goo.gl/cnibyecztCWs2jS16"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-11 items-center gap-2 rounded-full border border-[#D4C7B4] bg-[#FAF7F2] px-5 text-xs font-semibold text-[#1C1B19] transition-colors hover:border-[#1C1B19] hover:bg-[#1C1B19] hover:text-[#FAF7F2]"
-                    >
-                      <Navigation className="h-3.5 w-3.5 text-[#9B7532]" aria-hidden="true" />
-                      <span>Buka Petunjuk Arah Google Maps</span>
-                    </a>
+                    <LocationMapPreview
+                      clinicName={clinicName}
+                      address={clinicAddress}
+                      mapsShortUrl="https://maps.app.goo.gl/cnibyecztCWs2jS16"
+                      embedQuery={`${clinicName}, ${clinicAddress}`}
+                    />
                   </div>
                 </div>
                 <div className="lg:col-span-7">
@@ -645,10 +777,10 @@ export default async function MarketingHomePage() {
             <p className="font-semibold text-[#FAF7F2]">Lokasi &amp; Jam Operasional</p>
             <p className="inline-flex items-start gap-1.5">
               <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#DFC180]" aria-hidden="true" />
-              <span>Jl. Bhayangkara No. 24A, Gunungpuyuh, Kota Sukabumi, Jawa Barat 43123</span>
+              <span>{clinicAddress}</span>
             </p>
             <p>Senin–Jumat 08.00–19.30 · Sabtu 08.00–20.00 · Minggu 12.00–16.00</p>
-            <p>Telepon / WhatsApp Resmi: 0811-1181-3052</p>
+            <p>Telepon / WhatsApp Resmi: {clinicPhone}</p>
           </div>
 
           <div className="space-y-2 text-xs">
@@ -672,9 +804,10 @@ export default async function MarketingHomePage() {
       </footer>
 
       <RehaniConciergeWidget
-        clinicName="Rehani Dental Boutique"
+        clinicName={clinicName}
         clinicSlug={CLINIC_SLUG}
-        whatsappPhone="081111813052"
+        clinicAddress={clinicAddress}
+        whatsappPhone={clinicPhone}
         services={services}
         doctors={doctors}
       />

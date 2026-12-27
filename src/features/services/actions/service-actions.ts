@@ -1,8 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { requireActionClinicContext } from "@/lib/auth/action-guard";
 import { getActiveClinicContext } from "@/lib/auth/session";
+import { getPublicCatalogTag } from "@/lib/cache/public-tags";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { fail, mapPostgresError, type ActionResult } from "@/types/action";
 import {
@@ -15,10 +16,12 @@ import {
 } from "@/features/services/schemas/service-schemas";
 
 function revalidateServicePaths(clinicSlug: string): void {
+  revalidatePath("/");
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/services");
   revalidatePath("/dashboard/doctors");
   revalidatePath(`/${clinicSlug}`);
+  revalidateTag(getPublicCatalogTag(clinicSlug));
 }
 
 function normalizePriceAmount(value: number | "" | undefined): number | null {

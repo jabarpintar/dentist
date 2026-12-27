@@ -1,5 +1,7 @@
 import "server-only";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { unstable_cache } from "next/cache";
+import { getPublicCatalogTag } from "@/lib/cache/public-tags";
+import { createSupabasePublicClient, createSupabaseServerClient } from "@/lib/supabase/server";
 import { slugSchema, uuidSchema } from "@/lib/validation/primitives";
 import {
   publicClinicCatalogSchema,
@@ -23,15 +25,10 @@ export interface PublicBookingConfirmation {
   status: AppointmentStatus;
 }
 
-export async function getPublicClinicCatalog(rawSlug: string): Promise<PublicClinicCatalog | null> {
-  const parsedSlug = slugSchema.safeParse(rawSlug);
-  if (!parsedSlug.success) {
-    return null;
-  }
-
-  const supabase = await createSupabaseServerClient();
+async function fetchPublicClinicCatalog(slug: string): Promise<PublicClinicCatalog | null> {
+  const supabase = createSupabasePublicClient();
   const { data, error } = await supabase.rpc("get_public_clinic_catalog", {
-    p_slug: parsedSlug.data,
+    p_slug: slug,
   });
 
   if (error || !data) {
@@ -44,6 +41,25 @@ export async function getPublicClinicCatalog(rawSlug: string): Promise<PublicCli
   }
 
   return parsedCatalog.data;
+}
+
+export async function getPublicClinicCatalog(rawSlug: string): Promise<PublicClinicCatalog | null> {
+  const parsedSlug = slugSchema.safeParse(rawSlug);
+  if (!parsedSlug.success) {
+    return null;
+  }
+
+  const slug = parsedSlug.data;
+  const cachedQuery = unstable_cache(
+    () => fetchPublicClinicCatalog(slug),
+    ["public-clinic-catalog", slug],
+    {
+      revalidate: 300,
+      tags: [getPublicCatalogTag(slug)],
+    }
+  );
+
+  return cachedQuery();
 }
 
 export async function getPublicBookingConfirmation(

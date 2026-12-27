@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -44,6 +45,9 @@ export async function generateMetadata({
   return {
     title: clinic.name,
     description,
+    alternates: {
+      canonical: slug === "rehani-dental-boutique" ? "/" : `/${slug}`,
+    },
     openGraph: {
       title: clinic.name,
       description,
@@ -241,10 +245,11 @@ export default async function PublicClinicHomePage({
                   <CardHeader className="pb-3">
                     <div className="flex items-center gap-3">
                       {portrait ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
+                        <Image
                           src={portrait.src}
                           alt={doctor.full_name}
+                          width={56}
+                          height={56}
                           className={`h-14 w-14 shrink-0 rounded-full border border-border object-cover ${portrait.objectPosition}`}
                         />
                       ) : (

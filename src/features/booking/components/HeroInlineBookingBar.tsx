@@ -15,20 +15,56 @@ interface BookingBarDoctor {
   full_name: string;
 }
 
+interface BookingBarDoctorService {
+  doctor_id: string;
+  service_id: string;
+}
+
 interface HeroInlineBookingBarProps {
   clinicSlug: string;
   services: BookingBarService[];
   doctors: BookingBarDoctor[];
+  doctorServices?: readonly BookingBarDoctorService[];
 }
 
 export function HeroInlineBookingBar({
   clinicSlug,
   services,
   doctors,
+  doctorServices = [],
 }: HeroInlineBookingBarProps) {
   const router = useRouter();
   const [selectedServiceId, setSelectedServiceId] = React.useState(services[0]?.id ?? "");
   const [selectedDoctorId, setSelectedDoctorId] = React.useState("");
+
+  const availableDoctors = React.useMemo(() => {
+    if (!selectedServiceId || doctorServices.length === 0) {
+      return doctors;
+    }
+    const allowedIds = new Set(
+      doctorServices
+        .filter((pair) => pair.service_id === selectedServiceId)
+        .map((pair) => pair.doctor_id)
+    );
+    if (allowedIds.size === 0) {
+      return doctors;
+    }
+    return doctors.filter((doctor) => allowedIds.has(doctor.id));
+  }, [doctors, doctorServices, selectedServiceId]);
+
+  function handleServiceChange(nextServiceId: string) {
+    setSelectedServiceId(nextServiceId);
+    if (!selectedDoctorId || doctorServices.length === 0) return;
+
+    const allowedIds = new Set(
+      doctorServices
+        .filter((pair) => pair.service_id === nextServiceId)
+        .map((pair) => pair.doctor_id)
+    );
+    if (allowedIds.size > 0 && !allowedIds.has(selectedDoctorId)) {
+      setSelectedDoctorId("");
+    }
+  }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -62,7 +98,7 @@ export function HeroInlineBookingBar({
             <select
               id="hero-booking-service"
               value={selectedServiceId}
-              onChange={(event) => setSelectedServiceId(event.target.value)}
+              onChange={(event) => handleServiceChange(event.target.value)}
               className="w-full truncate bg-transparent text-sm font-medium text-[#1C1B19] focus:outline-none"
             >
               {services.length === 0 ? (
@@ -93,8 +129,11 @@ export function HeroInlineBookingBar({
               onChange={(event) => setSelectedDoctorId(event.target.value)}
               className="w-full truncate bg-transparent text-sm font-medium text-[#1C1B19] focus:outline-none"
             >
-              <option value="">Semua Dokter Tersedia</option>
-              {doctors.map((doctor) => (
+              <option value="">
+                Semua Dokter Tersedia
+                {availableDoctors.length > 0 ? ` (${availableDoctors.length})` : ""}
+              </option>
+              {availableDoctors.map((doctor) => (
                 <option key={doctor.id} value={doctor.id}>
                   {doctor.full_name}
                 </option>
