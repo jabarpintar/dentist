@@ -16,9 +16,9 @@ const playfairDisplay = Playfair_Display({
 });
 
 const siteUrl = getSiteUrl();
-const defaultTitle = "Rehani Dental Boutique — Elegance, Care, and Sincerity";
+const defaultTitle = "Rehani Dental Boutique — Klinik Gigi Sukabumi";
 const defaultDescription =
-  "Klinik gigi butik modern di Kota Sukabumi dengan rating 4,9 dari 636 ulasan. Booking jadwal dokter gigi secara real-time, transparan, nyaman, dan bebas antre.";
+  "Klinik gigi butik di Gunungpuyuh, Kota Sukabumi dengan coffee lounge, estimasi harga mulai yang jelas, dan booking online tanpa biaya di muka.";
 
 export const viewport: Viewport = {
   width: "device-width",

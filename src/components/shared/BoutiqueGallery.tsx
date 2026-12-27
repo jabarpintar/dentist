@@ -73,7 +73,7 @@ export function BoutiqueGallery({ items }: BoutiqueGalleryProps) {
               type="button"
               onClick={() => setActiveIndex(index)}
               aria-label={`Perbesar foto ${item.title}`}
-              className="relative block aspect-[4/5] w-full overflow-hidden rounded-3xl border border-[#E7DFD3] bg-[#EDE6DA] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C59D4E]"
+              className="relative block aspect-[4/5] w-full overflow-hidden rounded-t-[130px] rounded-b-[20px] border border-[#E3D7C0] bg-[#EDE6DA] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A87C2F]"
             >
               <Image
                 src={item.src}

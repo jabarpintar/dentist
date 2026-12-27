@@ -154,7 +154,7 @@ export default function OpenGraphImage() {
             color: "#DFC180",
           }}
         >
-          <span>Booking Real-Time 24/7 · Tanpa Antre Manual</span>
+          <span>Booking Online · Tanpa Antre Manual</span>
           <span style={{ color: "#FAF7F2" }}>Bayar di Klinik · Tanpa Biaya di Muka</span>
         </div>
       </div>

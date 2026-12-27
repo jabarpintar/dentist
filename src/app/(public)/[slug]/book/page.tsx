@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { BoutiqueBookingExperience } from "@/features/booking/components/BoutiqueBookingExperience";
 import { PublicBookingForm } from "@/features/booking/components/PublicBookingForm";
 import { getPublicClinicCatalog } from "@/features/booking/queries/booking-queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -9,7 +10,7 @@ import { getPublicClinicBySlug } from "@/lib/tenant/resolve-slug";
 import { getTodayIsoInTimezone } from "@/lib/utils/date";
 
 export const metadata: Metadata = {
-  title: "Jadwalkan Kunjungan",
+  title: "Booking Online",
 };
 
 export default async function PublicBookPage({
@@ -17,7 +18,7 @@ export default async function PublicBookPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ service?: string; doctor?: string }>;
+  searchParams: Promise<{ service?: string; doctor?: string; date?: string }>;
 }) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const supabase = await createSupabaseServerClient();
@@ -46,7 +47,8 @@ export default async function PublicBookPage({
     : null;
 
   const minDate = getTodayIsoInTimezone(clinic.timezone);
-  const backHref = clinic.slug === "rehani-dental-boutique" ? "/" : `/${clinic.slug}`;
+  const isRehani = clinic.slug === "rehani-dental-boutique";
+  const backHref = isRehani ? "/" : `/${clinic.slug}`;
 
   return (
     <div className="space-y-4">
@@ -55,14 +57,27 @@ export default async function PublicBookPage({
           <Link href={backHref}>← Kembali ke {clinic.name}</Link>
         </Button>
       </div>
-      <PublicBookingForm
-        clinic={clinic}
-        catalog={catalog}
-        minDate={minDate}
-        initialServiceId={query.service}
-        initialDoctorId={query.doctor}
-        signedInPatient={signedInPatient}
-      />
+      {isRehani ? (
+        <BoutiqueBookingExperience
+          clinic={clinic}
+          catalog={catalog}
+          minDate={minDate}
+          initialServiceId={query.service}
+          initialDoctorId={query.doctor}
+          initialDate={query.date}
+          signedInPatient={signedInPatient}
+          compact
+        />
+      ) : (
+        <PublicBookingForm
+          clinic={clinic}
+          catalog={catalog}
+          minDate={minDate}
+          initialServiceId={query.service}
+          initialDoctorId={query.doctor}
+          signedInPatient={signedInPatient}
+        />
+      )}
     </div>
   );
 }

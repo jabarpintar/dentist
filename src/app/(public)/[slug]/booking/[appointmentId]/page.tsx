@@ -56,6 +56,8 @@ export default async function PublicBookingConfirmationPage({
       }
     : null;
 
+  const shortBookingCode = `RHB-${confirmation.appointment_id.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
+
   return (
     <Card className="mx-auto max-w-2xl">
       <CardHeader>
@@ -64,9 +66,9 @@ export default async function PublicBookingConfirmationPage({
           <Badge variant="secondary">{APPOINTMENT_STATUS_LABELS[confirmation.status]}</Badge>
         </div>
         <CardDescription>
-          Simpan tautan halaman ini untuk melihat detail, mengubah jadwal, atau membatalkan
-          kunjungan. Kode referensi:{" "}
-          <span className="font-mono text-xs">{confirmation.appointment_id}</span>
+          Simpan kode booking &amp; tautan halaman ini untuk melihat detail, mengubah jadwal, atau
+          membatalkan kunjungan. Kode booking:{" "}
+          <span className="font-mono text-sm font-semibold text-foreground">{shortBookingCode}</span>
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">

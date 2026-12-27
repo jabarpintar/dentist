@@ -991,6 +991,56 @@ export interface Database {
           clinic_slug: string;
         }[];
       };
+      create_public_booking_v2: {
+        Args: {
+          p_slug: string;
+          p_service_id: string;
+          p_starts_at: string;
+          p_patient_name: string;
+          p_patient_phone: string;
+          p_doctor_id?: string | null;
+          p_patient_email?: string | null;
+          p_patient_notes?: string | null;
+          p_idempotency_key?: string | null;
+          p_privacy_consent?: boolean;
+          p_whatsapp_reminder_consent?: boolean;
+        };
+        Returns: {
+          appointment_id: string;
+          booking_code: string;
+          booking_token: string;
+          doctor_id: string;
+          doctor_name: string;
+          starts_at: string;
+          ends_at: string;
+          status: AppointmentStatus;
+          clinic_slug: string;
+        }[];
+      };
+      lookup_public_booking_by_code: {
+        Args: {
+          p_slug: string;
+          p_booking_code: string;
+          p_patient_phone: string;
+        };
+        Returns: {
+          appointment_id: string;
+          booking_code: string;
+          booking_token: string;
+          clinic_name: string;
+          clinic_slug: string;
+          clinic_timezone: string;
+          clinic_address: string | null;
+          clinic_phone: string | null;
+          doctor_name: string;
+          service_name: string;
+          duration_minutes: number;
+          patient_name: string;
+          starts_at: string;
+          ends_at: string;
+          status: AppointmentStatus;
+        }[];
+      };
       get_public_booking_confirmation: {
         Args: {
           p_slug: string;

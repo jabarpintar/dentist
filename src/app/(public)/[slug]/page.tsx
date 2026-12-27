@@ -96,7 +96,7 @@ export default async function PublicClinicHomePage({
           <div className="space-y-3">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-background/80 px-3 py-1 text-xs font-medium text-primary">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Booking Online Real-Time 24/7</span>
+              <span>Booking Online Tanpa Biaya di Muka</span>
             </div>
 
             <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">

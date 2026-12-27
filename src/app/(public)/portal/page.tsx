@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { signOutAction } from "@/features/auth/actions/auth-actions";
 import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
+import { BookingCodeLookupForm } from "@/features/booking/components/BookingCodeLookupForm";
 import { listMyPatientAppointments } from "@/features/booking/queries/patient-portal-queries";
 import { UserProfileWorkspace } from "@/features/profile/components/UserProfileWorkspace";
 import { getCurrentUserProfile } from "@/features/profile/queries/profile-queries";
@@ -78,54 +79,60 @@ export default async function PatientPortalPage() {
         </header>
 
         <main className="mx-auto grid max-w-5xl items-center gap-8 px-4 py-10 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-12">
-          <div className="order-1 rounded-3xl border border-[#E7DFD3] bg-white p-6 shadow-sm sm:p-8 lg:order-2 lg:col-span-6">
+          <div className="order-1 rounded-3xl border border-[#E3D7C0] bg-[#FFFDF8] p-6 shadow-sm sm:p-8 lg:order-2 lg:col-span-6">
             <div className="space-y-2">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9B7532]">
-                Akses Cepat Pasien
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#8A6420]">
+                Tanpa Wajib Login Gmail
               </p>
-              <h1 className="font-serif text-2xl font-medium tracking-tight text-[#1C1B19] sm:text-3xl">
-                Masuk ke Jadwal Saya
+              <h1 className="font-serif text-2xl font-semibold tracking-tight text-[#211A13] sm:text-3xl">
+                Cek Jadwal Saya
               </h1>
-              <p className="text-sm leading-relaxed text-[#5A554E]">
-                Gunakan akun Google (Gmail) Anda untuk melihat jadwal kunjungan mendatang,
-                mengubah jadwal, atau memesan kontrol berikutnya dalam hitungan detik.
+              <p className="text-sm leading-relaxed text-[#6B5D4C]">
+                Masukkan kode booking dan nomor WhatsApp yang Anda gunakan saat mendaftar untuk
+                melihat detail, mengubah jadwal, atau membatalkan kunjungan.
               </p>
             </div>
 
-            <div className="mt-6 space-y-4">
+            <div className="mt-5">
+              <BookingCodeLookupForm clinicSlug="rehani-dental-boutique" />
+            </div>
+
+            <div className="relative my-6">
+              <div className="absolute inset-0 flex items-center" aria-hidden="true">
+                <span className="w-full border-t border-[#E3D7C0]" />
+              </div>
+              <div className="relative flex justify-center text-[11px]">
+                <span className="bg-[#FFFDF8] px-3 text-[#6B5D4C]">
+                  Atau lihat seluruh riwayat dengan Google (Opsional)
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-3">
               <GoogleSignInButton
                 nextPath="/portal"
-                variant="default"
-                className="h-12 w-full rounded-full bg-[#1C1B19] text-sm font-medium text-[#FAF7F2] hover:bg-[#2F2D29]"
+                variant="outline"
+                className="h-11 w-full rounded-full border-[#C9B896] bg-white text-xs font-semibold text-[#211A13] hover:bg-[#F3ECDD]"
                 label="Lanjutkan dengan Akun Google"
               />
 
-              <div className="relative py-1">
-                <div className="absolute inset-0 flex items-center" aria-hidden="true">
-                  <span className="w-full border-t border-[#ECE4D8]" />
-                </div>
-                <div className="relative flex justify-center text-[11px]">
-                  <span className="bg-white px-3 text-[#8B8378]">Baru pertama kali berkunjung?</span>
-                </div>
-              </div>
-
               <Link
-                href="/rehani-dental-boutique/book"
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[#D4C7B4] bg-[#FAF7F2] px-5 text-sm font-medium text-[#1C1B19] transition-colors hover:border-[#1C1B19] hover:bg-white"
+                href="/#booking"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[#E3D7C0] bg-[#FAF6EE] px-5 text-xs font-semibold text-[#211A13] transition-colors hover:border-[#211A13] hover:bg-white"
               >
-                <span>Langsung Pilih Jam Kunjungan</span>
-                <ArrowRight className="h-4 w-4 text-[#9B7532]" aria-hidden="true" />
+                <span>Belum punya jadwal? Booking Online</span>
+                <ArrowRight className="h-3.5 w-3.5 text-[#8A6420]" aria-hidden="true" />
               </Link>
 
-              <p className="text-center text-xs leading-relaxed text-[#726B62]">
-                Booking pertama tidak wajib login &amp; tanpa biaya di muka. Anda tetap bisa memilih
-                jam secara langsung.
+              <p className="text-center text-xs leading-relaxed text-[#6B5D4C]">
+                Booking online tanpa biaya di muka. Pembayaran dilakukan di klinik setelah
+                pemeriksaan.
               </p>
             </div>
 
-            <div className="mt-6 border-t border-[#EFE8DC] pt-4 text-center text-xs text-[#726B62]">
+            <div className="mt-6 border-t border-[#E3D7C0] pt-4 text-center text-xs text-[#6B5D4C]">
               Anda dokter atau staf klinik?{" "}
-              <Link href="/login" className="font-semibold text-[#1C1B19] hover:text-[#9B7532] hover:underline">
+              <Link href="/login" className="font-semibold text-[#211A13] hover:text-[#8A6420] hover:underline">
                 Masuk Workspace Klinik
               </Link>
             </div>
@@ -265,7 +272,7 @@ export default async function PatientPortalPage() {
                 Belum ada jadwal kunjungan mendatang.
               </p>
               <p className="mt-1 text-xs text-[#6B655D]">
-                Anda bisa memilih layanan dan jam dokter yang tersedia secara real-time sekarang.
+                Anda bisa memilih layanan dan jam dokter yang tersedia sekarang.
               </p>
               <Link
                 href="/rehani-dental-boutique/book"

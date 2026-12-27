@@ -1,74 +1,79 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  CalendarCheck2,
-  Clock,
-  Coffee,
-  Heart,
-  MapPin,
-  Phone,
-  ShieldCheck,
-  Sparkles,
-  Star,
-} from "lucide-react";
+import { ArrowUpRight, Coffee, Heart, MapPin, Phone, ShieldCheck, Sparkles } from "lucide-react";
 import { BoutiqueGallery } from "@/components/shared/BoutiqueGallery";
 import { FaqAccordion } from "@/components/shared/FaqAccordion";
 import { LocationMapPreview } from "@/components/shared/LocationMapPreview";
 import { MobileNavMenu } from "@/components/shared/MobileNavMenu";
 import { RehaniLogo } from "@/components/shared/RehaniLogo";
 import { RevealOnScroll } from "@/components/shared/RevealOnScroll";
-import { HeroInlineBookingBar } from "@/features/booking/components/HeroInlineBookingBar";
+import { BoutiqueBookingExperience } from "@/features/booking/components/BoutiqueBookingExperience";
+import { BookingTriggerButton } from "@/features/booking/components/BookingTriggerButton";
 import { getPublicClinicCatalog } from "@/features/booking/queries/booking-queries";
 import { RehaniConciergeWidget } from "@/features/concierge/components/RehaniConciergeWidget";
 import { getRehaniDoctorPortrait } from "@/lib/constants/rehani-doctors";
-import { getPublicClinicBySlug } from "@/lib/tenant/resolve-slug";
-import { formatCurrencyAmount } from "@/lib/utils/date";
+import { getRehaniServicePresentation } from "@/lib/constants/rehani-services";
+import { getPublicClinicBySlug, type PublicClinicProfile } from "@/lib/tenant/resolve-slug";
+import { formatCurrencyAmount, getTodayIsoInTimezone } from "@/lib/utils/date";
 import { getSiteUrl } from "@/lib/utils/site-url";
 
 export const revalidate = 300;
 
 const CLINIC_SLUG = "rehani-dental-boutique";
-const BOOKING_HREF = `/${CLINIC_SLUG}/book`;
-const CLINIC_HREF = `/${CLINIC_SLUG}`;
 const DEFAULT_CLINIC_NAME = "Rehani Dental Boutique";
 const DEFAULT_CLINIC_ADDRESS =
   "Jl. Bhayangkara No. 24A, Gunungpuyuh, Kota Sukabumi, Jawa Barat 43123";
 const DEFAULT_CLINIC_PHONE = "0811-1181-3052";
+const OFFICIAL_MAPS_URL = "https://maps.app.goo.gl/cnibyecztCWs2jS16";
+
+const FALLBACK_CLINIC: PublicClinicProfile = {
+  id: "",
+  name: DEFAULT_CLINIC_NAME,
+  slug: CLINIC_SLUG,
+  timezone: "Asia/Jakarta",
+  phone: DEFAULT_CLINIC_PHONE,
+  email: "hello@rehanidental.id",
+  address: DEFAULT_CLINIC_ADDRESS,
+  description:
+    "Klinik gigi butik di Gunungpuyuh, Kota Sukabumi dengan coffee lounge, estimasi biaya jelas sejak awal, dan booking online tanpa antre manual.",
+  logo_path: null,
+  slot_interval_minutes: 30,
+  min_booking_notice_minutes: 60,
+  max_booking_advance_days: 60,
+};
 
 const GALLERY_HIGHLIGHTS = [
   {
     src: "/images/rehani/wide-lounge.jpg",
-    alt: "Ruang tunggu luas Rehani Dental Boutique dengan panel kayu fluted-wood dan lantai herringbone",
+    alt: "Ruang tunggu lounge Rehani Dental Boutique dengan panel kayu dan lantai herringbone",
     eyebrow: "Warm Boutique Lounge",
-    title: "Ruang Tunggu Fluted-Wood & Lantai Herringbone",
+    title: "Ruang tunggu & coffee lounge",
     description:
-      "Dirancang hangat layaknya lounge hotel butik agar setiap pasien merasa rileks sejak pertama melangkah masuk.",
+      "Complimentary coffee, minuman non-coffee, dan snack sambil menunggu giliran dengan tenang.",
   },
   {
     src: "/images/rehani/arch-hallway.jpg",
-    alt: "Arsitektur lengkungan dinding bercahaya hangat di Rehani Dental Boutique Sukabumi",
+    alt: "Arsitektur lengkungan dinding bercahaya hangat di area lounge Rehani Dental Boutique",
     eyebrow: "Serene Architecture",
-    title: "Lengkungan Bercahaya, Mushola & Sandal Indoor",
+    title: "Mushola & sandal indoor",
     description:
-      "Dilengkapi mushola bersih dengan tempat wudhu serta sandal indoor khusus Rehani demi kenyamanan dan higienitas.",
+      "Mushola bersih dengan tempat wudhu serta sandal indoor khusus Rehani demi kenyamanan dan higienitas.",
   },
   {
     src: "/images/rehani/dental-suite.jpg",
-    alt: "Ruang perawatan gigi modern dan steril di Rehani Dental Boutique",
-    eyebrow: "Modern Sterile Suite",
-    title: "Ruang Perawatan Modern, Tenang & Kids Friendly",
+    alt: "Ruang perawatan gigi modern Rehani Dental Boutique",
+    eyebrow: "Modern Care Suite",
+    title: "Ruang perawatan modern",
     description:
-      "Kursi dental modern dengan layar edukasi intraoral, pencahayaan lembut, dan standar sterilisasi instrumen yang ketat.",
+      "Kursi dental modern, pencahayaan lembut, dan pendekatan ramah anak untuk kunjungan pertama yang nyaman.",
   },
 ] as const;
 
 const HOSPITALITY_ITEMS = [
-  { icon: Coffee, label: "Free Coffee, Non-Coffee & Snack" },
-  { icon: Heart, label: "Ramah Anak (Kids Friendly)" },
-  { icon: Sparkles, label: "Mushola & Sandal Indoor Rehani" },
-  { icon: ShieldCheck, label: "Tanpa Antre Manual · Slot Pasti" },
+  { icon: Coffee, label: "Coffee lounge & snack" },
+  { icon: Heart, label: "Ramah anak (kids friendly)" },
+  { icon: Sparkles, label: "Mushola & sandal indoor" },
+  { icon: ShieldCheck, label: "Ruang perawatan modern" },
 ] as const;
 
 const TESTIMONIALS = [
@@ -76,19 +81,19 @@ const TESTIMONIALS = [
     quote:
       "Tempatnya nyaman banget, kids friendly, perawat dan dokternya ramah semua. Dapat free minuman atau snack juga, tempatnya estetik banget!",
     author: "Nurul Fadillah",
-    context: "Ulasan Terverifikasi Google Maps · 5★",
+    context: "Ulasan Google Maps",
   },
   {
     quote:
       "Cabut gigi dan pasang behel di sini dengan drg. Rehani. Dokternya ramah dan enak diajak konsultasi. Ruang tunggunya cantik, ada mushola bersih, dapat kopi dan sandal indoor juga.",
     author: "Fitri Yulianty",
-    context: "Ulasan Terverifikasi Google Maps · 5★",
+    context: "Ulasan Google Maps",
   },
   {
     quote:
       "Staf luar biasa ramah, dokter sangat informatif menjelaskan kondisi gigi. Suasananya hangat seperti lounge, bukan klinik yang menegangkan.",
     author: "Rina Kusuma",
-    context: "Ulasan Terverifikasi Google Maps · 5★",
+    context: "Ulasan Google Maps",
   },
 ] as const;
 
@@ -96,29 +101,44 @@ const FAQ_ITEMS = [
   {
     question: "Apakah perlu membayar biaya di muka saat booking online?",
     answer:
-      "Tidak perlu. Rehani Dental Boutique tidak pernah memungut biaya di muka sebelum pemeriksaan. Pembayaran dilakukan di klinik setelah pemeriksaan dan tindakan selesai sesuai layanan yang diberikan.",
+      "Tidak perlu. Tidak ada biaya di muka sebelum pemeriksaan — pembayaran dilakukan di klinik setelah pemeriksaan dan tindakan selesai sesuai layanan yang diberikan.",
   },
   {
-    question: "Apakah perawatan scaling atau cabut gigi di sini terasa sakit?",
+    question: "Hari Minggu buka jam berapa?",
     answer:
-      "Tim dokter kami menggunakan pendekatan lembut, komunikatif, dan bertahap. Setiap langkah dijelaskan terlebih dahulu agar Anda merasa tenang dan minim rasa ngilu atau cemas.",
+      "Hari Minggu kami buka pukul 12.00–16.00 WIB. Senin–Jumat 08.00–19.30 WIB dan Sabtu 08.00–20.00 WIB.",
+  },
+  {
+    question: "Apakah scaling atau cabut gigi terasa sakit?",
+    answer:
+      "Tim dokter menggunakan pendekatan lembut, komunikatif, dan bertahap. Setiap langkah dijelaskan terlebih dahulu agar Anda merasa tenang dan minim rasa ngilu atau cemas.",
   },
   {
     question: "Apakah klinik ramah untuk anak-anak (kids friendly)?",
     answer:
-      "Sangat ramah anak. Ruang tunggu kami hangat seperti lounge keluarga, dilengkapi free minuman/snack, dan dokter kami terbiasa mendampingi kunjungan pertama anak dengan sabar.",
+      "Sangat ramah anak. Ruang tunggu hangat seperti lounge keluarga dilengkapi coffee lounge, dan dokter terbiasa mendampingi kunjungan pertama anak dengan sabar.",
   },
   {
-    question: "Metode pembayaran apa saja yang diterima di klinik?",
+    question: "Bagaimana cara reschedule atau membatalkan jadwal?",
     answer:
-      "Kami menerima pembayaran tunai, transfer/QRIS, kartu debit, dan kartu kredit. Kuitansi digital rapi juga dapat langsung dikirimkan ke WhatsApp Anda.",
+      "Gunakan kode booking dan nomor WhatsApp Anda melalui menu “Jadwal Saya” (tanpa wajib login Gmail) untuk mengubah atau membatalkan jadwal minimal 2 jam sebelum kunjungan. Untuk perubahan mendadak, hubungi admin di 0811-1181-3052.",
   },
   {
-    question: "Bagaimana jika saya mendadak perlu mengubah atau membatalkan jadwal?",
+    question: "Bagaimana data pribadi saya dilindungi?",
     answer:
-      "Setelah booking berhasil, Anda mendapatkan tautan konfirmasi pribadi untuk menjadwal ulang (reschedule) atau membatalkan kunjungan secara mandiri kapan saja, atau hubungi admin resmi kami di 0811-1181-3052.",
+      "Data booking hanya digunakan untuk pengelolaan janji temu dan pengingat WhatsApp yang Anda setujui secara terpisah. Data pasien tidak dibagikan ke pihak ketiga untuk pemasaran.",
   },
 ] as const;
+
+function sanitizePublicDescription(raw: string | null | undefined): string {
+  if (!raw) {
+    return "Klinik gigi butik di Gunungpuyuh dengan coffee lounge, estimasi biaya yang jelas sejak awal, dan booking online tanpa antre manual.";
+  }
+  return raw
+    .replace(/\bbooking jadwal real-time\b/gi, "booking online")
+    .replace(/\breal-time\b/gi, "online")
+    .trim();
+}
 
 function getDoctorInitials(fullName: string): string {
   const cleaned = fullName.replace(/^drg\.\s*/i, "").trim();
@@ -128,34 +148,48 @@ function getDoctorInitials(fullName: string): string {
   return `${first.charAt(0)}${second.charAt(0)}`.toUpperCase();
 }
 
+function formatRupiahStart(amount: number | null, currency: string): string | null {
+  const formatted = formatCurrencyAmount(amount, currency);
+  if (!formatted) return null;
+  return formatted.replace(/\s+/g, "");
+}
+
 export default async function MarketingHomePage() {
-  const [clinic, catalog] = await Promise.all([
+  const [liveClinic, catalog] = await Promise.all([
     getPublicClinicBySlug(CLINIC_SLUG),
     getPublicClinicCatalog(CLINIC_SLUG),
   ]);
+
+  const clinic = liveClinic ?? FALLBACK_CLINIC;
   const services = catalog?.services ?? [];
   const doctors = catalog?.doctors ?? [];
-  const doctorServices = catalog?.doctor_services ?? [];
   const siteUrl = getSiteUrl();
 
-  const clinicName = clinic?.name ?? DEFAULT_CLINIC_NAME;
-  const clinicAddress = clinic?.address ?? DEFAULT_CLINIC_ADDRESS;
-  const clinicPhone = clinic?.phone ?? DEFAULT_CLINIC_PHONE;
-  const clinicPhoneHref = clinicPhone.replace(/[^0-9+]/g, "");
+  const clinicName = clinic.name || DEFAULT_CLINIC_NAME;
+  const clinicAddress = clinic.address || DEFAULT_CLINIC_ADDRESS;
+  const clinicPhone = clinic.phone || DEFAULT_CLINIC_PHONE;
+  const clinicPhoneDigits = clinicPhone.replace(/[^0-9]/g, "").replace(/^0/, "62");
+  const clinicPhoneHref = `tel:+${clinicPhoneDigits}`;
+  const waUrl = `https://wa.me/${clinicPhoneDigits}`;
+  const minDate = getTodayIsoInTimezone(clinic.timezone || "Asia/Jakarta");
+
+  const orderedServices = services
+    .map((service, index) => ({
+      service,
+      presentation: getRehaniServicePresentation(service.name, index),
+    }))
+    .sort(
+      (a, b) =>
+        a.presentation.order - b.presentation.order ||
+        a.service.name.localeCompare(b.service.name, "id")
+    );
 
   const trustMetrics = [
-    { value: "4,9 / 5", label: "Dari 636 Ulasan Google Maps" },
-    {
-      value: `${doctors.length > 0 ? doctors.length : 5} Dokter`,
-      label: "Tim Dokter Gigi Berpengalaman",
-    },
+    { value: "4,9 / 5", label: "Dari 636 ulasan Google Maps" },
+    { value: `${doctors.length > 0 ? doctors.length : 5} Dokter`, label: "Tim dokter gigi Rehani" },
     { value: "7 Hari", label: "Buka Senin hingga Minggu" },
-    { value: "Bayar di Klinik", label: "Tanpa Biaya di Muka" },
+    { value: "Bayar di Klinik", label: "Tanpa biaya di muka" },
   ] as const;
-
-  const founderDoctor =
-    doctors.find((doc) => doc.full_name.toLowerCase().includes("rehani")) ?? doctors[0];
-  const teamDoctors = doctors.filter((doc) => doc.id !== founderDoctor?.id);
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -166,12 +200,9 @@ export default async function MarketingHomePage() {
         name: clinicName,
         url: siteUrl,
         image: `${siteUrl}/opengraph-image`,
-        description:
-          clinic?.description ??
-          "Klinik gigi butik modern di Kota Sukabumi dengan suasana lounge hangat, estimasi biaya transparan, dan booking jadwal dokter real-time tanpa antre.",
-        telephone: clinicPhone,
-        priceRange: "Rp150.000 - Rp3.500.000",
-        hasMap: "https://maps.app.goo.gl/cnibyecztCWs2jS16",
+        description: sanitizePublicDescription(clinic.description),
+        telephone: `+${clinicPhoneDigits}`,
+        hasMap: OFFICIAL_MAPS_URL,
         address: {
           "@type": "PostalAddress",
           streetAddress: "Jl. Bhayangkara No. 24A, Gunungpuyuh",
@@ -212,9 +243,9 @@ export default async function MarketingHomePage() {
           bestRating: "5",
           worstRating: "1",
         },
-        ...(services.length > 0
+        ...(orderedServices.length > 0
           ? {
-              availableService: services.map((service) => ({
+              availableService: orderedServices.map(({ service }) => ({
                 "@type": "MedicalProcedure",
                 name: service.name,
                 ...(service.description ? { description: service.description } : {}),
@@ -238,564 +269,712 @@ export default async function MarketingHomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1C1B19] selection:bg-[#C59D4E]/25">
+    <div className="quiet-grain min-h-screen bg-[#FAF6EE] text-[#211A13] selection:bg-[#A87C2F]/25">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <header className="sticky top-0 z-40 border-b border-[#E7DFD3]/80 bg-[#FAF7F2]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+
+      <header className="sticky top-0 z-40 border-b border-[#E3D7C0]/90 bg-[#FAF6EE]/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1220px] items-center justify-between gap-4 px-5 py-3.5 sm:px-7 sm:py-4">
           <Link href="/" aria-label="Rehani Dental Boutique Beranda">
             <RehaniLogo variant="dark" compact />
           </Link>
 
           <nav
             aria-label="Navigasi utama"
-            className="hidden items-center gap-7 text-sm font-medium text-[#5A554E] md:flex"
+            className="hidden items-center gap-6 text-sm font-semibold text-[#5C4632] md:flex"
           >
-            <a href="#suasana" className="transition-colors hover:text-[#1C1B19]">
+            <a href="#suasana" className="transition-colors hover:text-[#211A13]">
               Suasana
             </a>
-            <a href="#perawatan" className="transition-colors hover:text-[#1C1B19]">
-              Perawatan
+            <a href="#layanan" className="transition-colors hover:text-[#211A13]">
+              Layanan
             </a>
-            <a href="#dokter" className="transition-colors hover:text-[#1C1B19]">
-              Tim Dokter
+            <a href="#dokter" className="transition-colors hover:text-[#211A13]">
+              Dokter
             </a>
-            <a href="#ulasan" className="transition-colors hover:text-[#1C1B19]">
+            <a href="#ulasan" className="transition-colors hover:text-[#211A13]">
               Ulasan
+            </a>
+            <a href="#faq" className="transition-colors hover:text-[#211A13]">
+              FAQ
             </a>
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
             <Link
               href="/portal"
-              className="hidden rounded-full px-3 py-2 text-xs font-medium text-[#5A554E] transition-colors hover:bg-[#EFE7DA] hover:text-[#1C1B19] sm:inline-flex"
+              className="hidden min-h-[44px] items-center rounded-full px-3 text-xs font-bold text-[#5C4632] transition-colors hover:bg-[#F3ECDD] hover:text-[#211A13] sm:inline-flex"
             >
               Jadwal Saya
             </Link>
             <Link
               href="/login"
-              className="hidden rounded-full px-3 py-2 text-xs font-medium text-[#5A554E] transition-colors hover:bg-[#EFE7DA] hover:text-[#1C1B19] md:inline-flex"
+              className="hidden min-h-[44px] items-center rounded-full px-3 text-xs font-semibold text-[#6B5D4C] transition-colors hover:bg-[#F3ECDD] hover:text-[#211A13] lg:inline-flex"
             >
               Masuk Staf
             </Link>
-            <Link
-              href={BOOKING_HREF}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#1C1B19] px-4 text-xs font-medium text-[#FAF7F2] shadow-xs transition-all hover:bg-[#2F2D29] active:scale-[0.98] sm:px-5 sm:text-sm"
+            <a
+              href="#booking"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#211A13] px-4 text-xs font-bold text-[#FAF6EE] transition-colors hover:bg-[#8A6420] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A87C2F] focus-visible:ring-offset-2 sm:px-5 sm:text-sm"
             >
               <span>Buat Janji</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-[#DFC180]" aria-hidden="true" />
-            </Link>
-            <MobileNavMenu bookingHref={BOOKING_HREF} />
+              <ArrowUpRight className="h-3.5 w-3.5 text-[#E9C877]" aria-hidden="true" />
+            </a>
+            <MobileNavMenu bookingHref="#booking" />
           </div>
         </div>
       </header>
 
-      <main className="pb-24 sm:pb-0">
-        <section className="relative overflow-hidden border-b border-[#E7DFD3]">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#C59D4E]/10 blur-3xl"
-          />
-
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-10 lg:py-20">
-            <div className="space-y-6 lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#DFC180]/60 bg-white/85 px-3.5 py-1.5 text-xs font-medium text-[#7A5B24]">
-                <Star className="h-3.5 w-3.5 fill-[#C59D4E] text-[#C59D4E]" aria-hidden="true" />
-                <span>Elegance, Care, and Sincerity · Kota Sukabumi</span>
-              </div>
-
-              <h1 className="font-serif text-4xl font-medium leading-[1.1] tracking-tight text-[#1C1B19] sm:text-5xl lg:text-[56px]">
-                Perawatan gigi yang hangat, tenang, dan tanpa rasa cemas.
-              </h1>
-
-              <p className="max-w-xl text-base leading-relaxed text-[#5A554E] sm:text-lg">
-                Nikmati suasana klinik gigi butik dengan coffee lounge nyaman, estimasi biaya
-                transparan sejak awal, serta pemesanan jadwal dokter secara real-time tanpa antre
-                manual.
+      <main className="relative z-10 pb-24 md:pb-0">
+        {/* HERO — Quiet Luxury Editorial */}
+        <section className="mx-auto max-w-[1220px] px-5 pb-14 pt-12 sm:px-7 sm:pb-20 sm:pt-20">
+          <div className="grid items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
+            <div>
+              <p className="mb-5 flex items-center gap-3.5 text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#8A6420]">
+                <span className="h-px w-10 shrink-0 bg-[#A87C2F]" aria-hidden="true" />
+                <span>Klinik Gigi Sukabumi · Elegance, Care, and Sincerity</span>
               </p>
 
-              <div className="pt-1">
-                <HeroInlineBookingBar
-                  clinicSlug={CLINIC_SLUG}
-                  services={services.map((s) => ({
-                    id: s.id,
-                    name: s.name,
-                    duration_minutes: s.duration_minutes,
-                  }))}
-                  doctors={doctors.map((d) => ({
-                    id: d.id,
-                    full_name: d.full_name,
-                  }))}
-                  doctorServices={doctorServices}
+              <h1 className="font-serif text-[38px] font-semibold leading-[1.12] tracking-[-0.015em] text-[#211A13] sm:text-6xl lg:text-[68px]">
+                Perawatan gigi yang hangat, tenang, dan{" "}
+                <em className="italic text-[#8A6420]">tanpa rasa cemas.</em>
+              </h1>
+
+              <p className="mt-6 max-w-xl text-base leading-[1.8] text-[#6B5D4C] sm:text-lg">
+                Klinik gigi butik di Gunungpuyuh dengan coffee lounge, estimasi biaya yang jelas
+                sejak awal, dan booking online tanpa antre manual.
+              </p>
+
+              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-[#D9C9A6] py-4 text-sm font-semibold text-[#211A13]">
+                <span>
+                  <span className="mr-1.5 tracking-widest text-[#8A6420]" aria-hidden="true">
+                    ★★★★★
+                  </span>
+                  4,9/5 dari 636 ulasan Google Maps
+                </span>
+                <span className="text-[#5C4632]">Jl. Bhayangkara No. 24A, Sukabumi</span>
+              </div>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a
+                  href="#booking"
+                  className="inline-flex min-h-[50px] items-center justify-center rounded-full bg-[#211A13] px-7 text-sm font-bold text-[#FAF6EE] transition-colors hover:bg-[#8A6420] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A87C2F] focus-visible:ring-offset-2"
+                >
+                  Booking Online
+                </a>
+                <a
+                  href={waUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[50px] items-center justify-center rounded-full border border-[#C9B896] bg-transparent px-7 text-sm font-bold text-[#211A13] transition-colors hover:border-[#211A13] hover:bg-[#211A13] hover:text-[#F3ECDD] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A87C2F] focus-visible:ring-offset-2"
+                >
+                  WhatsApp Admin
+                </a>
+              </div>
+
+              <p className="mt-4 text-xs text-[#6B5D4C] sm:text-sm">
+                Tanpa biaya di muka — pembayaran dilakukan di klinik setelah pemeriksaan.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-[1.25fr_1fr] items-stretch gap-3.5 sm:gap-4">
+              <div className="relative min-h-[340px] overflow-hidden rounded-t-[200px] rounded-b-3xl bg-[#211A13] sm:min-h-[500px]">
+                <Image
+                  src="/images/rehani/reception-logo.jpg"
+                  alt="Meja resepsionis dan logo bercahaya Rehani Dental Boutique Sukabumi"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 55vw, 310px"
+                  className="object-cover object-center"
                 />
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#6B655D]">
-                <span className="inline-flex items-center gap-1 font-medium text-[#1C1B19]">
-                  <Star className="h-3.5 w-3.5 fill-[#C59D4E] text-[#C59D4E]" aria-hidden="true" />
-                  4,9 / 5 (636 ulasan)
-                </span>
-                <span>·</span>
-                <span>Tanpa biaya di muka — bayar setelah pemeriksaan</span>
-                <span>·</span>
-                <a
-                  href={`tel:${clinicPhoneHref}`}
-                  className="inline-flex items-center gap-1 font-medium text-[#1C1B19] hover:text-[#9B7532] hover:underline"
-                >
-                  <Phone className="h-3 w-3 text-[#9B7532]" aria-hidden="true" />
-                  Darurat: {clinicPhone}
-                </a>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5">
-              <div className="grid grid-cols-12 items-end gap-3 sm:gap-4">
-                <div className="col-span-7 space-y-2">
-                  <div className="relative aspect-[3/4] overflow-hidden rounded-t-[140px] rounded-b-3xl border border-[#DFD5C5] bg-[#1C1B19] shadow-lg">
-                    <Image
-                      src="/images/rehani/reception-logo.jpg"
-                      alt="Meja resepsionis dan logo bercahaya Rehani Dental Boutique Sukabumi"
-                      fill
-                      priority
-                      sizes="(max-width: 1024px) 55vw, 280px"
-                      className="object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
-                    />
-                  </div>
+              <div className="grid gap-3.5 sm:gap-4">
+                <div className="relative min-h-[164px] overflow-hidden rounded-t-[110px] rounded-b-[20px] bg-[#EDE6DA]">
+                  <Image
+                    src="/images/rehani/lounge-globes.jpg"
+                    alt="Lounge hangat dengan lampu globe dan lengkungan bercahaya Rehani Dental Boutique"
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 40vw, 230px"
+                    className="object-cover object-center"
+                  />
                 </div>
-
-                <div className="col-span-5 space-y-3 sm:space-y-4">
-                  <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-[#DFD5C5] bg-[#EDE6DA] shadow-md">
-                    <Image
-                      src="/images/rehani/lounge-globes.jpg"
-                      alt="Suasana lounge hangat dengan lampu globe kuningan dan lengkungan LED Rehani Dental Boutique"
-                      fill
-                      priority
-                      sizes="(max-width: 1024px) 40vw, 200px"
-                      className="object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
-                    />
-                  </div>
-                  <div className="relative aspect-square overflow-hidden rounded-3xl border border-[#DFD5C5] bg-[#EDE6DA] shadow-md">
-                    <Image
-                      src="/images/rehani/coffee-lounge.jpg"
-                      alt="Complimentary coffee dan sofa lounge berlogo Rehani Dental Boutique"
-                      fill
-                      sizes="(max-width: 1024px) 40vw, 200px"
-                      className="object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
-                    />
-                  </div>
+                <div className="relative min-h-[164px] overflow-hidden rounded-t-[110px] rounded-b-[20px] bg-[#EDE6DA]">
+                  <Image
+                    src="/images/rehani/coffee-lounge.jpg"
+                    alt="Sofa lounge dan complimentary coffee Rehani Dental Boutique"
+                    fill
+                    sizes="(max-width: 1024px) 40vw, 230px"
+                    className="object-cover object-center"
+                  />
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        <section className="border-b border-[#E7DFD3] bg-white/75">
-          <div className="mx-auto grid max-w-6xl grid-cols-2 divide-y divide-[#E7DFD3] sm:divide-x sm:divide-y-0 lg:grid-cols-4">
-            {trustMetrics.map((metric) => (
-              <div key={metric.label} className="px-4 py-6 sm:px-6 sm:py-7">
-                <p className="font-serif text-2xl font-medium text-[#1C1B19] tabular-nums sm:text-3xl">
+        {/* TRUST STRIP */}
+        <section className="border-y border-[#E3D7C0] bg-[#FFFDF8]">
+          <div className="mx-auto grid max-w-[1220px] grid-cols-2 lg:grid-cols-4">
+            {trustMetrics.map((metric, idx) => (
+              <div
+                key={metric.label}
+                className={`px-5 py-7 sm:px-7 sm:py-9 ${
+                  idx > 0 ? "border-[#E3D7C0] lg:border-l" : ""
+                } ${idx >= 2 ? "border-t border-[#E3D7C0] lg:border-t-0" : ""} ${
+                  idx % 2 === 1 ? "border-l border-[#E3D7C0]" : ""
+                }`}
+              >
+                <p className="font-serif text-3xl font-semibold tracking-tight text-[#211A13] tabular-nums sm:text-[38px]">
                   {metric.value}
                 </p>
-                <p className="mt-1 text-xs text-[#6B655D] sm:text-sm">{metric.label}</p>
+                <p className="mt-1.5 text-[11px] uppercase tracking-[0.06em] text-[#6B5D4C] sm:text-xs">
+                  {metric.label}
+                </p>
               </div>
             ))}
           </div>
         </section>
 
-        <section id="suasana" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-          <RevealOnScroll>
-            <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-              <div className="max-w-2xl space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B7532]">
-                  Suasana Rehani Dental Boutique
-                </p>
-                <h2 className="font-serif text-3xl font-medium tracking-tight text-[#1C1B19] sm:text-4xl">
-                  Lebih dari sekadar klinik—sebuah ruang jeda yang menenangkan.
-                </h2>
-              </div>
-              <p className="max-w-sm text-sm leading-relaxed text-[#6B655D]">
-                Klik foto untuk melihat detail suasana ruang tunggu, lengkungan hangat, dan ruang
-                perawatan steril kami.
+        {/* BOOKING SECTION */}
+        <section id="booking" className="scroll-mt-20 py-14 sm:py-24">
+          <div className="mx-auto max-w-[1220px] px-5 sm:px-7">
+            <div className="mb-8 max-w-2xl space-y-3">
+              <p className="flex items-center gap-3.5 text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#8A6420]">
+                <span className="h-px w-10 shrink-0 bg-[#A87C2F]" aria-hidden="true" />
+                <span>Booking Online</span>
+              </p>
+              <h2 className="font-serif text-3xl font-semibold leading-tight tracking-tight text-[#211A13] sm:text-5xl">
+                Pilih jadwal Anda, lihat ringkasannya, baru isi data.
+              </h2>
+              <p className="text-base leading-[1.75] text-[#6B5D4C]">
+                Pilihan layanan, dokter, dan tanggal selalu dipertahankan apa adanya — termasuk opsi
+                “Semua dokter” untuk melihat slot tercepat.
               </p>
             </div>
-          </RevealOnScroll>
 
-          <RevealOnScroll delayMs={90}>
-            <BoutiqueGallery items={GALLERY_HIGHLIGHTS} />
-          </RevealOnScroll>
+            {catalog ? (
+              <BoutiqueBookingExperience clinic={clinic} catalog={catalog} minDate={minDate} />
+            ) : (
+              <div className="rounded-3xl border border-[#E3D7C0] bg-[#FFFDF8] p-8 text-center">
+                <p className="font-serif text-xl text-[#211A13]">
+                  Formulir booking sedang dimuat ulang.
+                </p>
+                <p className="mt-2 text-sm text-[#6B5D4C]">
+                  Silakan coba kembali atau hubungi admin WhatsApp di {clinicPhone}.
+                </p>
+              </div>
+            )}
 
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E7DFD3] bg-white px-5 py-4">
-            {HOSPITALITY_ITEMS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <span
-                  key={item.label}
-                  className="inline-flex items-center gap-2 text-xs font-medium text-[#3D3A35] sm:text-sm"
-                >
-                  <Icon className="h-4 w-4 shrink-0 text-[#9B7532]" aria-hidden="true" />
-                  <span>{item.label}</span>
-                </span>
-              );
-            })}
+            {/* 3 Contact Channels */}
+            <div className="mt-10">
+              <h3 className="mb-4 font-serif text-2xl font-medium text-[#211A13]">
+                Pilih jalur yang paling pas
+              </h3>
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="flex flex-col justify-between rounded-3xl border border-[#E3D7C0] bg-[#FFFDF8] p-6 sm:p-7">
+                  <div>
+                    <p className="mb-3 font-serif text-2xl italic text-[#8A6420]" aria-hidden="true">
+                      I.
+                    </p>
+                    <h4 className="font-serif text-xl font-semibold text-[#211A13]">
+                      Booking online
+                    </h4>
+                    <p className="mt-2 text-sm leading-relaxed text-[#6B5D4C]">
+                      Untuk memilih jadwal kunjungan sesuai layanan, dokter, dan jam yang tersedia.
+                    </p>
+                  </div>
+                  <div className="mt-5">
+                    <a
+                      href="#booking"
+                      className="inline-flex min-h-[44px] items-center rounded-full bg-[#211A13] px-5 text-xs font-bold text-[#FAF6EE] transition-colors hover:bg-[#8A6420]"
+                    >
+                      Pilih Slot
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex flex-col justify-between rounded-3xl border border-[#E3D7C0] bg-[#FFFDF8] p-6 sm:p-7">
+                  <div>
+                    <p className="mb-3 font-serif text-2xl italic text-[#8A6420]" aria-hidden="true">
+                      II.
+                    </p>
+                    <h4 className="font-serif text-xl font-semibold text-[#211A13]">
+                      WhatsApp admin
+                    </h4>
+                    <p className="mt-2 text-sm leading-relaxed text-[#6B5D4C]">
+                      Untuk konsultasi estimasi biaya dan kondisi khusus sebelum menentukan jadwal.
+                    </p>
+                  </div>
+                  <div className="mt-5">
+                    <a
+                      href={waUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] items-center rounded-full bg-[#1E7A4F] px-5 text-xs font-bold text-white transition-colors hover:bg-[#175F3D]"
+                    >
+                      Chat {clinicPhone}
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex flex-col justify-between rounded-3xl border border-[#E3D7C0] bg-[#FFFDF8] p-6 sm:p-7">
+                  <div>
+                    <p className="mb-3 font-serif text-2xl italic text-[#8A6420]" aria-hidden="true">
+                      III.
+                    </p>
+                    <h4 className="font-serif text-xl font-semibold text-[#211A13]">
+                      Telepon klinik
+                    </h4>
+                    <p className="mt-2 text-sm leading-relaxed text-[#6B5D4C]">
+                      Untuk kebutuhan mendesak pada jam layanan. Di luar jam layanan, pesan WhatsApp
+                      dibalas pada jam operasional berikutnya.
+                    </p>
+                  </div>
+                  <div className="mt-5">
+                    <a
+                      href={clinicPhoneHref}
+                      className="inline-flex min-h-[44px] items-center rounded-full border border-[#C9B896] bg-transparent px-5 text-xs font-bold text-[#211A13] transition-colors hover:border-[#211A13] hover:bg-[#211A13] hover:text-[#F3ECDD]"
+                    >
+                      Telepon Sekarang
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
-        <section id="perawatan" className="border-y border-[#E7DFD3] bg-[#F3ECE1]/70 py-16 sm:py-24">
-          <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-12">
-            <div className="space-y-4 lg:col-span-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B7532]">
-                Perawatan &amp; Transparansi Biaya
-              </p>
-              <h2 className="font-serif text-3xl font-medium tracking-tight text-[#1C1B19] sm:text-4xl">
-                Menu perawatan jelas, tanpa kejutan biaya.
-              </h2>
-              <p className="text-sm leading-relaxed text-[#5A554E]">
-                Pilih layanan di samping untuk langsung melihat ketersediaan jam dokter hari ini
-                maupun minggu depan secara real-time.
-              </p>
-              <div className="pt-2">
-                <Link
-                  href={BOOKING_HREF}
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-[#1C1B19] px-6 text-sm font-medium text-[#FAF7F2] transition-colors hover:bg-[#2F2D29]"
-                >
-                  <span>Pesan Slot Sekarang</span>
-                  <ArrowRight className="h-4 w-4 text-[#DFC180]" aria-hidden="true" />
-                </Link>
+        {/* EXPERIENCE */}
+        <section
+          id="suasana"
+          className="scroll-mt-20 border-y border-[#E3D7C0] bg-[#F3ECDD] py-14 sm:py-24"
+        >
+          <div className="mx-auto max-w-[1220px] px-5 sm:px-7">
+            <RevealOnScroll>
+              <div className="mb-10 max-w-2xl space-y-3">
+                <p className="flex items-center gap-3.5 text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#8A6420]">
+                  <span className="h-px w-10 shrink-0 bg-[#A87C2F]" aria-hidden="true" />
+                  <span>Suasana Rehani</span>
+                </p>
+                <h2 className="font-serif text-3xl font-semibold leading-tight tracking-tight text-[#211A13] sm:text-5xl">
+                  Lebih dari sekadar klinik — ruang jeda yang menenangkan.
+                </h2>
+                <p className="text-base leading-[1.75] text-[#6B5D4C]">
+                  Dirancang hangat seperti lounge butik, agar rasa cemas berkurang sejak Anda
+                  melangkah masuk.
+                </p>
               </div>
+            </RevealOnScroll>
+
+            <RevealOnScroll delayMs={80}>
+              <BoutiqueGallery items={GALLERY_HIGHLIGHTS} />
+            </RevealOnScroll>
+
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 rounded-full border border-[#E3D7C0] bg-[#FFFDF8] px-6 py-4">
+              {HOSPITALITY_ITEMS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <span
+                    key={item.label}
+                    className="inline-flex items-center gap-2 text-xs font-semibold text-[#211A13] sm:text-sm"
+                  >
+                    <Icon className="h-4 w-4 shrink-0 text-[#8A6420]" aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* SERVICES — Editorial 4:3 Photo Cards */}
+        <section id="layanan" className="scroll-mt-20 py-14 sm:py-24">
+          <div className="mx-auto max-w-[1220px] px-5 sm:px-7">
+            <div className="mb-12 max-w-2xl space-y-3">
+              <p className="flex items-center gap-3.5 text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#8A6420]">
+                <span className="h-px w-10 shrink-0 bg-[#A87C2F]" aria-hidden="true" />
+                <span>Layanan &amp; Transparansi Biaya</span>
+              </p>
+              <h2 className="font-serif text-3xl font-semibold leading-tight tracking-tight text-[#211A13] sm:text-5xl">
+                Menu perawatan jelas, <em className="italic text-[#8A6420]">tanpa kejutan biaya.</em>
+              </h2>
+              <p className="text-base leading-[1.75] text-[#6B5D4C]">
+                Harga di bawah adalah estimasi <em>harga mulai</em>. Biaya final serta rincian
+                tindakan selalu dijelaskan dokter setelah pemeriksaan, sebelum tindakan dimulai.
+              </p>
             </div>
 
-            <div className="divide-y divide-[#DFD5C5] border-y border-[#DFD5C5] lg:col-span-8">
-              {services.length === 0 ? (
-                <div className="py-10 text-center">
-                  <p className="font-serif text-lg text-[#1C1B19]">
-                    Daftar layanan sedang diperbarui.
-                  </p>
-                  <p className="mt-1 text-sm text-[#5A554E]">
-                    Silakan lanjut ke halaman booking atau hubungi admin kami di 0811-1181-3052.
-                  </p>
-                </div>
-              ) : (
-                services.map((service) => {
-                  const priceLabel = formatCurrencyAmount(
+            {orderedServices.length === 0 ? (
+              <div className="rounded-3xl border border-[#E3D7C0] bg-[#FFFDF8] p-10 text-center">
+                <p className="font-serif text-xl text-[#211A13]">
+                  Daftar layanan sedang diperbarui.
+                </p>
+                <p className="mt-1 text-sm text-[#6B5D4C]">
+                  Hubungi admin resmi kami di {clinicPhone} untuk informasi layanan.
+                </p>
+              </div>
+            ) : (
+              <div className="grid gap-7 md:grid-cols-2">
+                {orderedServices.map(({ service, presentation }, index) => {
+                  const price = formatRupiahStart(
                     service.display_price_amount,
                     service.display_price_currency
                   );
+                  const isFeatured = index === 0;
+
                   return (
-                    <div
+                    <article
                       key={service.id}
-                      className="flex flex-col justify-between gap-3 py-5 sm:flex-row sm:items-center sm:gap-6"
+                      className={`group overflow-hidden rounded-[26px] border border-[#E3D7C0] bg-[#FFFDF8] ${
+                        isFeatured ? "md:col-span-2 md:grid md:grid-cols-[1.08fr_0.92fr]" : "flex flex-col"
+                      }`}
                     >
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex flex-wrap items-center gap-2.5">
-                          <h3 className="font-serif text-xl font-medium text-[#1C1B19]">
-                            {service.name}
-                          </h3>
-                          <span className="inline-flex items-center gap-1 text-xs text-[#726B62] tabular-nums">
-                            <Clock className="h-3 w-3" aria-hidden="true" />
-                            {service.duration_minutes} mnt
-                          </span>
+                      <figure
+                        className={`relative overflow-hidden bg-[#F3ECDD] ${
+                          isFeatured ? "aspect-[4/3] md:aspect-auto md:min-h-[430px]" : "aspect-[4/3]"
+                        }`}
+                      >
+                        <Image
+                          src={presentation.imageSrc}
+                          alt={presentation.imageAlt}
+                          fill
+                          sizes={
+                            isFeatured
+                              ? "(max-width: 768px) 100vw, 640px"
+                              : "(max-width: 768px) 100vw, 560px"
+                          }
+                          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#211A13]/20 via-transparent to-[#211A13]/45"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-6 top-5 font-serif text-2xl italic text-white drop-shadow"
+                        >
+                          {presentation.editorialNum}
+                        </span>
+                        <span className="absolute bottom-5 left-6 text-[11px] font-extrabold uppercase tracking-[0.24em] text-[#F3ECDD] drop-shadow">
+                          <span
+                            className="mb-2 block h-px w-8 bg-[#E9C877]"
+                            aria-hidden="true"
+                          />
+                          {presentation.category}
+                        </span>
+                      </figure>
+
+                      <div className="flex flex-1 flex-col p-6 sm:p-8">
+                        <div className="flex items-start justify-between gap-4">
+                          <div>
+                            <h3
+                              className={`font-serif font-semibold leading-snug text-[#211A13] ${
+                                isFeatured ? "text-2xl sm:text-3xl" : "text-2xl"
+                              }`}
+                            >
+                              {service.name}
+                            </h3>
+                            <p className="mt-1 text-xs font-semibold text-[#6B5D4C] tabular-nums">
+                              Durasi ±{service.duration_minutes} menit
+                            </p>
+                          </div>
+                          {price ? (
+                            <div className="shrink-0 text-right">
+                              <span className="block text-[11px] text-[#6B5D4C]">mulai</span>
+                              <span className="font-serif text-xl font-bold text-[#8A6420] tabular-nums sm:text-2xl">
+                                {price}
+                              </span>
+                            </div>
+                          ) : null}
                         </div>
+
                         {service.description ? (
-                          <p className="text-sm leading-relaxed text-[#5A554E]">
+                          <p className="mt-4 text-sm leading-[1.75] text-[#6B5D4C]">
                             {service.description}
                           </p>
                         ) : null}
-                      </div>
 
-                      <div className="flex shrink-0 items-center justify-between gap-4 sm:justify-end">
-                        {priceLabel ? (
-                          <span className="text-sm font-semibold text-[#1C1B19] tabular-nums">
-                            {priceLabel}
-                          </span>
-                        ) : null}
-                        <Link
-                          href={`${BOOKING_HREF}?service=${service.id}`}
-                          className="inline-flex h-9 items-center gap-1 rounded-full border border-[#D4C7B4] bg-white px-4 text-xs font-medium text-[#1C1B19] transition-colors hover:border-[#1C1B19] hover:bg-[#1C1B19] hover:text-[#FAF7F2]"
-                        >
-                          <span>Pilih Jam</span>
-                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </Link>
+                        <div className="mt-5 border-t border-dashed border-[#E3D7C0] pt-3.5 text-xs leading-relaxed text-[#5C4632]">
+                          <strong className="mb-0.5 block text-[11px] uppercase tracking-[0.09em] text-[#211A13]">
+                            Estimasi transparan
+                          </strong>
+                          Tanpa biaya di muka. Rincian tindakan yang termasuk, tambahan bila
+                          diperlukan, serta estimasi final dijelaskan dokter saat pemeriksaan.
+                        </div>
+
+                        <div className="mt-auto pt-6">
+                          <BookingTriggerButton
+                            serviceId={service.id}
+                            className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#211A13] px-5 text-xs font-bold text-[#FAF6EE] transition-colors hover:bg-[#8A6420]"
+                          >
+                            Pilih &amp; Booking
+                          </BookingTriggerButton>
+                        </div>
                       </div>
-                    </div>
+                    </article>
                   );
-                })
-              )}
-            </div>
+                })}
+              </div>
+            )}
+
+            <p className="mt-6 text-xs italic text-[#6B5D4C]">
+              Foto pada kartu layanan merupakan ilustrasi suasana perawatan dengan tone krem-emas
+              yang disamakan — bukan foto fasilitas atau pasien Rehani Dental Boutique.
+            </p>
           </div>
         </section>
 
-        <section id="dokter" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-          <div className="mb-10 max-w-2xl space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B7532]">
-              Tim Dokter Kami
-            </p>
-            <h2 className="font-serif text-3xl font-medium tracking-tight text-[#1C1B19] sm:text-4xl">
-              Ditangani oleh dokter yang mendengarkan, bukan sekadar memeriksa.
-            </h2>
-          </div>
+        {/* DOCTORS */}
+        <section
+          id="dokter"
+          className="scroll-mt-20 border-y border-[#E3D7C0] bg-[#F3ECDD] py-14 sm:py-24"
+        >
+          <div className="mx-auto max-w-[1220px] px-5 sm:px-7">
+            <div className="mb-11 max-w-2xl space-y-3">
+              <p className="flex items-center gap-3.5 text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#8A6420]">
+                <span className="h-px w-10 shrink-0 bg-[#A87C2F]" aria-hidden="true" />
+                <span>Tim Dokter Kami</span>
+              </p>
+              <h2 className="font-serif text-3xl font-semibold leading-tight tracking-tight text-[#211A13] sm:text-5xl">
+                Ditangani dokter yang mendengarkan, bukan sekadar memeriksa.
+              </h2>
+              <p className="text-base leading-[1.75] text-[#6B5D4C]">
+                Pilih dokter favorit Anda, atau pilih opsi “Semua dokter” di formulir booking untuk
+                menemukan slot tercepat.
+              </p>
+            </div>
 
-          {founderDoctor ? (() => {
-            const founderPortrait = getRehaniDoctorPortrait(founderDoctor.full_name);
-            return (
-              <div className="mb-8 grid overflow-hidden rounded-3xl border border-[#E7DFD3] bg-white shadow-xs lg:grid-cols-12">
-                <div className="relative aspect-[4/5] bg-[#EDE6DA] lg:col-span-5 lg:aspect-auto lg:min-h-[420px]">
-                  {founderPortrait ? (
-                    <Image
-                      src={founderPortrait.src}
-                      alt={`Potret ${founderDoctor.full_name} — Founder Rehani Dental Boutique`}
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 460px"
-                      className={`object-cover ${founderPortrait.objectPosition}`}
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-[#1C1B19] font-serif text-4xl text-[#DFC180]">
-                      {getDoctorInitials(founderDoctor.full_name)}
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex flex-col justify-between gap-6 p-6 sm:p-10 lg:col-span-7">
-                  <div className="space-y-4">
-                    <span className="inline-flex items-center rounded-full border border-[#DFC180]/70 bg-[#FAF7F2] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9B7532]">
-                      Founder &amp; Lead Dentist
-                    </span>
-                    <div>
-                      <h3 className="font-serif text-3xl font-medium text-[#1C1B19] sm:text-4xl">
-                        {founderDoctor.full_name}
-                      </h3>
-                      {founderDoctor.specialty ? (
-                        <p className="mt-1 text-sm font-medium text-[#726B62]">
-                          {founderDoctor.specialty}
-                        </p>
-                      ) : null}
-                    </div>
-                    {founderDoctor.bio ? (
-                      <p className="max-w-xl text-sm leading-relaxed text-[#5A554E] sm:text-base">
-                        {founderDoctor.bio}
-                      </p>
-                    ) : null}
-                    <blockquote className="border-l-2 border-[#C59D4E] pl-4 font-serif text-base italic text-[#3D3A35]">
-                      “Elegance, Care, and Sincerity — setiap pasien berhak mendapatkan penjelasan
-                      yang tenang dan perawatan gigi tanpa rasa takut.”
-                    </blockquote>
-                  </div>
-
-                  <div>
-                    <Link
-                      href={`${BOOKING_HREF}?doctor=${founderDoctor.id}`}
-                      className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#1C1B19] px-6 text-sm font-medium text-[#FAF7F2] transition-colors hover:bg-[#2F2D29]"
-                    >
-                      <span>Lihat Jadwal {founderDoctor.full_name}</span>
-                      <ArrowRight className="h-4 w-4 text-[#DFC180]" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            );
-          })() : null}
-
-          {teamDoctors.length > 0 ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {teamDoctors.map((doc) => {
-                const portrait = getRehaniDoctorPortrait(doc.full_name);
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {doctors.map((doctor) => {
+                const portrait = getRehaniDoctorPortrait(doctor.full_name);
                 return (
                   <article
-                    key={doc.id}
-                    className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-[#E7DFD3] bg-white transition-all duration-200 hover:border-[#C59D4E]/60 hover:shadow-md"
+                    key={doctor.id}
+                    className="flex flex-col overflow-hidden rounded-[26px] border border-[#E3D7C0] bg-[#FFFDF8] p-4 pb-0"
                   >
-                    <div>
-                      <div className="relative aspect-[4/5] overflow-hidden bg-[#EDE6DA]">
-                        {portrait ? (
-                          <Image
-                            src={portrait.src}
-                            alt={`Potret ${doc.full_name} — Rehani Dental Boutique`}
-                            fill
-                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 270px"
-                            className={`object-cover transition-transform duration-500 group-hover:scale-[1.03] ${portrait.objectPosition}`}
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center bg-[#FAF7F2] font-serif text-2xl text-[#9B7532]">
-                            {getDoctorInitials(doc.full_name)}
-                          </div>
-                        )}
-                      </div>
-                      <div className="space-y-1.5 p-5 pb-3">
-                        <h3 className="font-serif text-xl font-medium leading-snug text-[#1C1B19]">
-                          {doc.full_name}
-                        </h3>
-                        {doc.specialty ? (
-                          <p className="text-xs font-medium text-[#9B7532]">{doc.specialty}</p>
-                        ) : null}
-                        {doc.bio ? (
-                          <p className="line-clamp-3 pt-1 text-xs leading-relaxed text-[#5A554E]">
-                            {doc.bio}
-                          </p>
-                        ) : null}
-                      </div>
+                    <div className="relative h-[320px] overflow-hidden rounded-t-[150px] rounded-b-[18px] bg-[#EDE6DA]">
+                      {portrait ? (
+                        <Image
+                          src={portrait.src}
+                          alt={`Potret ${doctor.full_name} — Rehani Dental Boutique`}
+                          fill
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 370px"
+                          className={`object-cover ${portrait.objectPosition}`}
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center bg-[#211A13] font-serif text-3xl text-[#E9C877]">
+                          {getDoctorInitials(doctor.full_name)}
+                        </div>
+                      )}
                     </div>
 
-                    <div className="px-5 pb-5 pt-2">
-                      <Link
-                        href={`${BOOKING_HREF}?doctor=${doc.id}`}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#1C1B19] transition-colors group-hover:text-[#9B7532]"
-                      >
-                        <span>Pilih jadwal dokter</span>
-                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                      </Link>
+                    <div className="flex flex-1 flex-col px-2.5 pb-6 pt-5">
+                      <h3 className="font-serif text-xl font-semibold text-[#211A13]">
+                        {doctor.full_name}
+                      </h3>
+                      {doctor.specialty ? (
+                        <p className="mt-1 text-xs font-bold text-[#8A6420]">{doctor.specialty}</p>
+                      ) : null}
+                      {doctor.bio ? (
+                        <p className="mt-2.5 text-sm leading-relaxed text-[#6B5D4C]">
+                          {doctor.bio}
+                        </p>
+                      ) : null}
+
+                      <div className="mt-auto pt-5">
+                        <BookingTriggerButton
+                          doctorId={doctor.id}
+                          className="inline-flex min-h-[44px] items-center rounded-full border border-[#C9B896] bg-transparent px-4 text-xs font-bold text-[#211A13] transition-colors hover:border-[#211A13] hover:bg-[#211A13] hover:text-[#F3ECDD]"
+                        >
+                          Booking dengan Dokter Ini
+                        </BookingTriggerButton>
+                      </div>
                     </div>
                   </article>
                 );
               })}
             </div>
-          ) : null}
-
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DFC180]/60 bg-[#FFFDF8] px-5 py-4 text-xs text-[#5A554E]">
-            <div className="flex items-center gap-2.5">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-[#9B7532]" aria-hidden="true" />
-              <span>
-                <strong className="text-[#1C1B19]">Jaminan Keamanan Pasien:</strong> Rehani Dental
-                Boutique tidak memungut biaya di muka sebelum pemeriksaan. Pembayaran dilakukan di
-                klinik setelah pemeriksaan &amp; tindakan selesai.
-              </span>
-            </div>
-            <span className="font-medium text-[#1C1B19] tabular-nums">
-              Admin Resmi: {clinicPhone}
-            </span>
           </div>
         </section>
 
-        <section id="ulasan" className="border-t border-[#E7DFD3] bg-white/75 py-16 sm:py-24">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="mb-10 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-              <div className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B7532]">
-                  Cerita Pasien
+        {/* TESTIMONIALS — Dark Editorial Section */}
+        <section id="ulasan" className="scroll-mt-20 bg-[#1C150F] py-14 text-[#F3ECDD] sm:py-24">
+          <div className="mx-auto max-w-[1220px] px-5 sm:px-7">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div className="space-y-3">
+                <p className="flex items-center gap-3.5 text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#E9C877]">
+                  <span className="h-px w-10 shrink-0 bg-[#E9C877]" aria-hidden="true" />
+                  <span>Ulasan Pasien</span>
                 </p>
-                <h2 className="font-serif text-3xl font-medium tracking-tight text-[#1C1B19] sm:text-4xl">
-                  Dipercaya oleh 636+ pasien di Kota Sukabumi.
+                <h2 className="font-serif text-3xl font-semibold leading-tight tracking-tight text-[#F3ECDD] sm:text-5xl">
+                  4,9 dari 5 — kata 636 ulasan Google Maps.
                 </h2>
               </div>
+
               <a
-                href="https://maps.app.goo.gl/cnibyecztCWs2jS16"
+                href={OFFICIAL_MAPS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1C1B19] underline decoration-[#C59D4E] underline-offset-4 transition-colors hover:text-[#9B7532]"
+                className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#E9C877] underline decoration-[#E9C877]/60 underline-offset-4 hover:text-white"
               >
-                <span>Lihat 636 Ulasan di Google Maps</span>
-                <ArrowUpRight className="h-4 w-4 text-[#9B7532]" aria-hidden="true" />
+                <span>Buka Google Maps</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-3">
+            <div className="mt-11 grid gap-6 md:grid-cols-3">
               {TESTIMONIALS.map((item) => (
                 <figure
                   key={item.author}
-                  className="flex flex-col justify-between rounded-3xl border border-[#E7DFD3] bg-[#FAF7F2] p-6"
+                  className="flex flex-col justify-between rounded-3xl border border-[#D9C9A6]/30 bg-[#F3ECDD]/[0.045] p-7 sm:p-8"
                 >
-                  <blockquote className="font-serif text-lg leading-relaxed text-[#1C1B19]">
-                    “{item.quote}”
-                  </blockquote>
-                  <figcaption className="mt-6 border-t border-[#E7DFD3] pt-4">
-                    <p className="text-sm font-semibold text-[#1C1B19]">{item.author}</p>
-                    <p className="text-xs text-[#726B62]">{item.context}</p>
+                  <div>
+                    <div className="mb-3 tracking-[0.14em] text-[#E9C877]" aria-label="5 dari 5 bintang">
+                      ★★★★★
+                    </div>
+                    <blockquote className="font-serif text-lg leading-[1.65] text-[#FAF6EE]">
+                      “{item.quote}”
+                    </blockquote>
+                  </div>
+                  <figcaption className="mt-6 border-t border-[#D9C9A6]/20 pt-4">
+                    <p className="text-sm font-extrabold text-[#FAF6EE]">{item.author}</p>
+                    <p className="text-xs text-[#B7A888]">{item.context}</p>
                   </figcaption>
                 </figure>
               ))}
             </div>
+          </div>
+        </section>
 
-            <RevealOnScroll delayMs={100}>
-              <div className="mt-16 grid gap-10 border-t border-[#E7DFD3] pt-16 lg:grid-cols-12">
-                <div className="space-y-4 lg:col-span-5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B7532]">
-                    Pertanyaan Umum &amp; Lokasi
-                  </p>
-                  <h2 className="font-serif text-3xl font-medium tracking-tight text-[#1C1B19]">
-                    Semua hal yang perlu Anda tahu sebelum berkunjung.
-                  </h2>
-                  <p className="text-sm leading-relaxed text-[#5A554E]">
-                    Masih ada pertanyaan khusus seputar perawatan atau kondisi gigi Anda? Gunakan
-                    asisten <strong>Tanya Rehani 24/7</strong> di pojok kanan bawah atau langsung
-                    kunjungi klinik kami di Gunungpuyuh, Sukabumi.
-                  </p>
-                  <div className="pt-1">
-                    <LocationMapPreview
-                      clinicName={clinicName}
-                      address={clinicAddress}
-                      mapsShortUrl="https://maps.app.goo.gl/cnibyecztCWs2jS16"
-                      embedQuery={`${clinicName}, ${clinicAddress}`}
-                    />
-                  </div>
-                </div>
-                <div className="lg:col-span-7">
-                  <FaqAccordion items={FAQ_ITEMS} />
-                </div>
-              </div>
-            </RevealOnScroll>
+        {/* FAQ + DARK LOCATION CARD */}
+        <section id="faq" className="scroll-mt-20 py-14 sm:py-24">
+          <div className="mx-auto grid max-w-[1220px] items-start gap-10 px-5 sm:px-7 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
+            <div>
+              <p className="mb-4 flex items-center gap-3.5 text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#8A6420]">
+                <span className="h-px w-10 shrink-0 bg-[#A87C2F]" aria-hidden="true" />
+                <span>Pertanyaan Umum</span>
+              </p>
+              <h2 className="font-serif text-3xl font-semibold leading-tight tracking-tight text-[#211A13] sm:text-4xl">
+                Semua yang perlu Anda tahu sebelum berkunjung.
+              </h2>
 
-            <RevealOnScroll delayMs={120}>
-              <div className="mt-14 overflow-hidden rounded-[28px] bg-[#1C1B19] px-6 py-10 text-[#FAF7F2] sm:px-12 sm:py-14">
-              <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
-                <div className="max-w-2xl space-y-2">
-                  <p className="text-xs font-medium uppercase tracking-[0.18em] text-[#DFC180]">
-                    Rehani Dental Boutique · Jl. Bhayangkara No. 24A, Sukabumi
-                  </p>
-                  <h2 className="font-serif text-3xl font-medium leading-tight sm:text-4xl">
-                    Pesan slot kunjungan Anda secara real-time, tanpa antre manual.
-                  </h2>
-                  <p className="text-sm text-[#CFC8BC]">
-                    Buka setiap hari Senin–Minggu. Pilih layanan dan dokter pilihan Anda dalam
-                    hitungan detik.
-                  </p>
-                </div>
-                <Link
-                  href={BOOKING_HREF}
-                  className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-[#DFC180] px-7 text-sm font-semibold text-[#1C1B19] transition-colors hover:bg-[#E7CE95]"
-                >
-                  <span>Jadwalkan Kunjungan</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
+              <div className="mt-7">
+                <FaqAccordion items={FAQ_ITEMS} />
               </div>
             </div>
-            </RevealOnScroll>
+
+            <aside
+              aria-label="Lokasi dan jam operasional"
+              className="space-y-6 rounded-[28px] bg-[#211A13] p-7 text-[#F3ECDD] sm:p-9"
+            >
+              <div>
+                <h3 className="font-serif text-2xl font-semibold text-[#FAF6EE]">{clinicName}</h3>
+                <p className="mt-2 inline-flex items-start gap-2 text-sm leading-relaxed text-[#D8CBB2]">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#E9C877]" aria-hidden="true" />
+                  <span>{clinicAddress}</span>
+                </p>
+              </div>
+
+              <table className="w-full border-collapse text-sm">
+                <tbody>
+                  <tr className="border-b border-[#F3ECDD]/15">
+                    <td className="py-2.5 text-[#D8CBB2]">Senin – Jumat</td>
+                    <td className="py-2.5 text-right font-bold text-[#FAF6EE] tabular-nums">
+                      08.00 – 19.30
+                    </td>
+                  </tr>
+                  <tr className="border-b border-[#F3ECDD]/15">
+                    <td className="py-2.5 text-[#D8CBB2]">Sabtu</td>
+                    <td className="py-2.5 text-right font-bold text-[#FAF6EE] tabular-nums">
+                      08.00 – 20.00
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 text-[#D8CBB2]">Minggu</td>
+                    <td className="py-2.5 text-right font-bold text-[#FAF6EE] tabular-nums">
+                      12.00 – 16.00
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div className="flex flex-wrap gap-2.5">
+                <a
+                  href={waUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[46px] items-center justify-center rounded-full bg-[#1E7A4F] px-5 text-xs font-bold text-white transition-colors hover:bg-[#175F3D]"
+                >
+                  WhatsApp Admin
+                </a>
+                <a
+                  href={clinicPhoneHref}
+                  className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-full border border-[#6B5D4C] px-5 text-xs font-bold text-[#F3ECDD] transition-colors hover:border-[#E9C877] hover:text-white"
+                >
+                  <Phone className="h-3.5 w-3.5 text-[#E9C877]" aria-hidden="true" />
+                  <span className="tabular-nums">{clinicPhone}</span>
+                </a>
+              </div>
+
+              <div className="pt-1 text-[#211A13]">
+                <LocationMapPreview
+                  clinicName={clinicName}
+                  address={clinicAddress}
+                  mapsShortUrl={OFFICIAL_MAPS_URL}
+                  embedQuery={`${clinicName}, ${clinicAddress}`}
+                />
+              </div>
+            </aside>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-[#E7DFD3] bg-[#1C1B19] py-12 text-[#CFC8BC]">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 md:grid-cols-3">
+      <footer className="relative z-10 bg-[#17120D] pb-28 pt-14 text-[#CBBFA9] md:pb-16">
+        <div className="mx-auto grid max-w-[1220px] gap-10 px-5 sm:px-7 md:grid-cols-3">
           <div className="space-y-3">
             <RehaniLogo variant="light" />
-            <p className="text-xs leading-relaxed text-[#A8A095]">
-              Elegance, Care, and Sincerity. Klinik gigi butik dengan pengalaman hospitality hangat
-              dan reservasi jadwal real-time di Kota Sukabumi.
+            <p className="text-xs leading-relaxed text-[#B7A888]">
+              {clinicAddress}
+              <br />
+              Admin: {clinicPhone} · Sen–Jum 08.00–19.30 · Sab 08.00–20.00 · Min 12.00–16.00 WIB
             </p>
           </div>
 
           <div className="space-y-2 text-xs">
-            <p className="font-semibold text-[#FAF7F2]">Lokasi &amp; Jam Operasional</p>
-            <p className="inline-flex items-start gap-1.5">
-              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#DFC180]" aria-hidden="true" />
-              <span>{clinicAddress}</span>
-            </p>
-            <p>Senin–Jumat 08.00–19.30 · Sabtu 08.00–20.00 · Minggu 12.00–16.00</p>
-            <p>Telepon / WhatsApp Resmi: {clinicPhone}</p>
+            <p className="font-bold text-[#F3ECDD]">Informasi &amp; Kebijakan</p>
+            <div className="flex flex-col items-start gap-2">
+              <Link href="/privasi" className="text-[#F3ECDD] hover:text-[#E9C877] hover:underline">
+                Kebijakan Privasi
+              </Link>
+              <Link
+                href="/syarat-booking"
+                className="text-[#F3ECDD] hover:text-[#E9C877] hover:underline"
+              >
+                Syarat Booking
+              </Link>
+              <Link
+                href="/kebijakan-pembatalan"
+                className="text-[#F3ECDD] hover:text-[#E9C877] hover:underline"
+              >
+                Kebijakan Reschedule &amp; Pembatalan
+              </Link>
+            </div>
           </div>
 
           <div className="space-y-2 text-xs">
-            <p className="font-semibold text-[#FAF7F2]">Akses Cepat</p>
-            <div className="flex flex-wrap gap-x-4 gap-y-2">
-              <Link href={BOOKING_HREF} className="hover:text-white hover:underline">
-                Buat Janji Temu
-              </Link>
-              <Link href={CLINIC_HREF} className="hover:text-white hover:underline">
-                Katalog Layanan
-              </Link>
-              <Link href="/portal" className="hover:text-white hover:underline">
+            <p className="font-bold text-[#F3ECDD]">Akses Cepat</p>
+            <div className="flex flex-col items-start gap-2">
+              <a href="#booking" className="text-[#F3ECDD] hover:text-[#E9C877] hover:underline">
+                Booking Online
+              </a>
+              <Link href="/portal" className="text-[#F3ECDD] hover:text-[#E9C877] hover:underline">
                 Jadwal Saya
               </Link>
-              <Link href="/login" className="hover:text-white hover:underline">
+              <Link href="/login" className="text-[#F3ECDD] hover:text-[#E9C877] hover:underline">
                 Masuk Staf Klinik
               </Link>
             </div>
@@ -812,14 +991,22 @@ export default async function MarketingHomePage() {
         doctors={doctors}
       />
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E7DFD3] bg-[#FAF7F2]/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md sm:hidden">
-        <Link
-          href={BOOKING_HREF}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#1C1B19] text-sm font-medium text-[#FAF7F2] shadow-sm"
+      {/* Sticky Mobile Dual CTA */}
+      <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2.5 border-t border-[#E3D7C0] bg-[#FFFDF8]/97 px-3.5 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden">
+        <a
+          href="#booking"
+          className="flex min-h-[46px] flex-1 items-center justify-center rounded-full bg-[#211A13] text-xs font-bold text-[#FAF6EE]"
         >
-          <CalendarCheck2 className="h-4 w-4 text-[#DFC180]" aria-hidden="true" />
-          <span>Cek Slot Real-Time Sekarang</span>
-        </Link>
+          Booking Online
+        </a>
+        <a
+          href={waUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex min-h-[46px] flex-1 items-center justify-center rounded-full bg-[#1E7A4F] text-xs font-bold text-white"
+        >
+          WhatsApp
+        </a>
       </div>
     </div>
   );
